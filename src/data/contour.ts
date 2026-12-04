@@ -66,8 +66,8 @@ export const CONTOUR_COPY = {
     sub: 'Daily espresso, bright cold signatures, fresh teas and warm comfort bowls—poured fresh from morning rounds to dusk at Project DPR 2.',
     cta1: 'Explore full menu',
     cta2: 'Order & directions',
-    hintScroll: 'SCROLL TO TILT THE MAP',
-    hintScale: 'CONTOUR INTERVAL 5 M · IKN WGS 84',
+    hintScroll: 'SCROLL TO FLY OVER KIPP IKN',
+    hintScale: 'KIPP IKN NUSANTARA · CONTOUR 5 M · WGS 84',
   },
   layers: {
     eyebrow: '01 / THREE LAYERS',
@@ -102,7 +102,7 @@ export const CONTOUR_COPY = {
   },
   sample: {
     eyebrow: '02 / DAILY POUR & MENU',
-    flyover: 'FLY-OVER · KAWASAN LEGISLATIF IKN · 32 ITEMS ON BAR',
+    flyover: 'FLY-OVER · ISTANA GARUDA & SUMBU KEBANGSAAN IKN · 32 ITEMS',
     titleBefore: 'Every cup, ranked',
     titleItalic: 'for your',
     titleAfter: 'hour.',
@@ -217,8 +217,8 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     st: 78,
     ss: 98,
     sg: 82,
-    x: 4.4,
-    z: -1.6,
+    x: 6.1,
+    z: 1.7,
   },
   {
     id: 'N-02',
@@ -232,8 +232,8 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     st: 84,
     ss: 95,
     sg: 74,
-    x: 2.7,
-    z: -0.2,
+    x: 0.4,
+    z: 1.1,
   },
   {
     id: 'N-03',
@@ -246,8 +246,8 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     st: 97,
     ss: 72,
     sg: 94,
-    x: 6.2,
-    z: 2.4,
+    x: 0.0,
+    z: -3.2,
   },
   {
     id: 'N-04',
@@ -260,8 +260,8 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     st: 86,
     ss: 58,
     sg: 98,
-    x: 1.2,
-    z: -3.6,
+    x: -4.2,
+    z: 1.2,
   },
   {
     id: 'N-05',
