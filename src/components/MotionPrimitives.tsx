@@ -35,6 +35,7 @@ interface SplitTextProps {
   delay?: number;
   stagger?: number;
   immediate?: boolean;
+  enabled?: boolean;
   as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
 }
 
@@ -44,11 +45,12 @@ export function SplitText({
   delay = 0,
   stagger = 0.045,
   immediate = false,
+  enabled = true,
   as = 'h2',
 }: SplitTextProps) {
   const ref = useRef<HTMLHeadingElement | HTMLParagraphElement | HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: false, amount: 0.15 });
-  const visible = immediate || inView;
+  const visible = enabled && (immediate || inView);
   const words = text.split(' ');
   const Tag = as;
 
@@ -90,6 +92,7 @@ interface RevealParagraphProps {
   className?: string;
   delay?: number;
   immediate?: boolean;
+  enabled?: boolean;
 }
 
 export function RevealParagraph({
@@ -97,10 +100,11 @@ export function RevealParagraph({
   className = '',
   delay = 0.12,
   immediate = false,
+  enabled = true,
 }: RevealParagraphProps) {
   const ref = useRef<HTMLParagraphElement | null>(null);
   const inView = useInView(ref, { once: false, amount: 0.15 });
-  const visible = immediate || inView;
+  const visible = enabled && (immediate || inView);
 
   return (
     <p ref={ref} className={className}>

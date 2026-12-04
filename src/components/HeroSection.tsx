@@ -12,7 +12,11 @@ import {
   SplitText,
 } from '@/components/MotionPrimitives';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  ready?: boolean;
+}
+
+export function HeroSection({ ready = true }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -48,8 +52,12 @@ export function HeroSection() {
         {/* Eyebrow Pill */}
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.05, ease: EASE_EDITORIAL }}
+          animate={
+            ready
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 16, scale: 0.96 }
+          }
+          transition={{ duration: 0.65, delay: ready ? 0.12 : 0, ease: EASE_EDITORIAL }}
           className="mb-7 inline-flex items-center gap-2 rounded-full border border-black/10 bg-surface/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-primary/85 backdrop-blur-md sm:gap-2.5 sm:px-4 sm:text-[11px] sm:tracking-[0.22em] dark:border-white/10 dark:bg-[#111114]/70"
         >
           <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
@@ -58,13 +66,14 @@ export function HeroSection() {
 
         {/* Animated Transparent "n" Wave + Floating Bean + Wordmark */}
         <motion.div style={{ scale: logoScale }} className="relative mb-6">
-          <NuscoAnimatedLogo />
+          <NuscoAnimatedLogo ready={ready} />
         </motion.div>
 
         {/* Masked Word-by-Word Hero Headline */}
         <SplitText
           as="h1"
           immediate
+          enabled={ready}
           delay={0.32}
           stagger={0.055}
           text="From The Heart of Nusantara."
@@ -74,6 +83,7 @@ export function HeroSection() {
         {/* Sentence-by-Sentence Smooth Subtitle */}
         <RevealParagraph
           immediate
+          enabled={ready}
           delay={0.62}
           sentences={[
             'Daily espresso, bright cold signatures, fresh teas, and warm comfort kitchen.',
@@ -85,8 +95,8 @@ export function HeroSection() {
         {/* Magnetic CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.82, ease: EASE_EDITORIAL }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.7, delay: ready ? 0.82 : 0, ease: EASE_EDITORIAL }}
           className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
         >
           <MagneticButton
@@ -109,8 +119,8 @@ export function HeroSection() {
       {/* Scroll Indicator Hairline */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.15, duration: 0.8 }}
+        animate={{ opacity: ready ? 1 : 0 }}
+        transition={{ delay: ready ? 1.15 : 0, duration: 0.8 }}
         className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2"
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-secondary/75">

@@ -1,10 +1,12 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight, Coffee, Flame, Snowflake, Sparkles } from 'lucide-react';
 import { HeroSection } from '@/components/HeroSection';
 import { MenuSection } from '@/components/MenuSection';
 import { Navbar } from '@/components/Navbar';
+import { Preloader } from '@/components/Preloader';
 import { VisitSection } from '@/components/VisitSection';
 import {
   RevealObject,
@@ -51,14 +53,18 @@ const TICKER_ITEMS = [
 ];
 
 export default function Home() {
+  const [heroReady, setHeroReady] = useState(false);
+  const handlePreloaderExit = useCallback(() => setHeroReady(true), []);
+
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-ground text-primary">
+      <Preloader onExitStart={handlePreloaderExit} />
       <ScrollProgress />
       <Navbar />
 
       <main>
         {/* 00 · HERO */}
-        <HeroSection />
+        <HeroSection ready={heroReady} />
 
         {/* KINETIC MARQUEE BAND */}
         <div className="relative overflow-hidden border-y border-black/[0.08] bg-surface/75 py-3.5 backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#111114]/60">

@@ -5,7 +5,11 @@ import Image from 'next/image';
 import { motion, useAnimationControls } from 'framer-motion';
 import { EASE_EDITORIAL } from '@/components/MotionPrimitives';
 
-export function NuscoAnimatedLogo() {
+interface NuscoAnimatedLogoProps {
+  ready?: boolean;
+}
+
+export function NuscoAnimatedLogo({ ready = true }: NuscoAnimatedLogoProps) {
   const [hovered, setHovered] = useState(false);
   const beanBounceControls = useAnimationControls();
 
@@ -64,11 +68,19 @@ export function NuscoAnimatedLogo() {
             opacity: 0,
             y: 12,
           }}
-          animate={{
-            clipPath: 'inset(0% 0% 0% 0%)',
-            opacity: 1,
-            y: 0,
-          }}
+          animate={
+            ready
+              ? {
+                  clipPath: 'inset(0% 0% 0% 0%)',
+                  opacity: 1,
+                  y: 0,
+                }
+              : {
+                  clipPath: 'inset(0% 100% 0% 0%)',
+                  opacity: 0,
+                  y: 12,
+                }
+          }
           transition={{
             duration: 0.95,
             delay: 0.12,
@@ -101,7 +113,11 @@ export function NuscoAnimatedLogo() {
         {/* Layer 2: Coffee bean drops into the "n" cradle and bounces on touch/click */}
         <motion.div
           initial={{ opacity: 0, y: -24, rotate: -26, scale: 0.68 }}
-          animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+          animate={
+            ready
+              ? { opacity: 1, y: 0, rotate: 0, scale: 1 }
+              : { opacity: 0, y: -24, rotate: -26, scale: 0.68 }
+          }
           transition={{
             type: 'spring',
             stiffness: 180,
@@ -147,7 +163,7 @@ export function NuscoAnimatedLogo() {
       <div className="mt-3 overflow-hidden pb-0.5">
         <motion.div
           initial={{ y: '115%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
+          animate={ready ? { y: '0%', opacity: 1 } : { y: '115%', opacity: 0 }}
           transition={{ duration: 0.72, delay: 0.58, ease: EASE_EDITORIAL }}
         >
           <Image
@@ -164,7 +180,9 @@ export function NuscoAnimatedLogo() {
       {/* Tagline "COFFEE • MORE" glides in cleanly */}
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.96 }}
-        animate={{ opacity: 0.88, y: 0, scale: 1 }}
+        animate={
+          ready ? { opacity: 0.88, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.96 }
+        }
         transition={{ duration: 0.65, delay: 0.78, ease: EASE_EDITORIAL }}
         className="mt-2"
       >
