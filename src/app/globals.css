@@ -91,6 +91,103 @@ body {
   background-size: 64px 64px;
 }
 
+/* Tactile roastery film-grain overlay */
+.bg-roastery-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Layered cup & radar subtle CSS micro-animations */
+@keyframes nusco-bob-ice {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(4deg);
+  }
+}
+
+@keyframes nusco-sway-cream {
+  0%, 100% {
+    transform: scaleX(1) translateY(0px);
+  }
+  50% {
+    transform: scaleX(1.035) translateY(-1px);
+  }
+}
+
+@keyframes nusco-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nusco-beacon-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes nusco-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-bob-ice {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nusco-bob-ice 3.4s ease-in-out infinite;
+}
+
+.animate-bob-ice-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nusco-bob-ice 3.4s ease-in-out 0.8s infinite;
+}
+
+.animate-sway-cream {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nusco-sway-cream 4.2s ease-in-out infinite;
+}
+
+.animate-radar-spin {
+  animation: nusco-radar-spin 7.5s linear infinite;
+}
+
+.animate-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nusco-beacon-ring 2.6s ease-out infinite;
+}
+
+.animate-eq-1 {
+  transform-origin: bottom;
+  animation: nusco-eq-bar 0.85s ease-in-out infinite;
+}
+
+.animate-eq-2 {
+  transform-origin: bottom;
+  animation: nusco-eq-bar 0.6s ease-in-out 0.15s infinite;
+}
+
+.animate-eq-3 {
+  transform-origin: bottom;
+  animation: nusco-eq-bar 0.72s ease-in-out 0.3s infinite;
+}
+
 /* Infinite smooth marquee */
 @keyframes marquee-scroll {
   0% {
@@ -137,7 +234,15 @@ html.theme-transitioning *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
+  .animate-marquee,
+  .animate-bob-ice,
+  .animate-bob-ice-delayed,
+  .animate-sway-cream,
+  .animate-radar-spin,
+  .animate-beacon-ring,
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3 {
     animation: none;
   }
 }

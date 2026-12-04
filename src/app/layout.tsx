@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { AtmosphereProvider } from '@/components/AtmosphereContext';
 import { SmoothScroll } from '@/components/SmoothScroll';
+import { SoundProvider } from '@/components/SoundProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import './globals.css';
 
@@ -144,7 +146,11 @@ export default function RootLayout({
       </head>
       <body className="bg-ground font-sans text-primary antialiased selection:bg-accent/25 selection:text-accent">
         <ThemeProvider>
-          <SmoothScroll>{children}</SmoothScroll>
+          <AtmosphereProvider>
+            <SoundProvider>
+              <SmoothScroll>{children}</SmoothScroll>
+            </SoundProvider>
+          </AtmosphereProvider>
         </ThemeProvider>
       </body>
     </html>

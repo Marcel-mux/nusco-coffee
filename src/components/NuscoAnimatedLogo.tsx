@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import { motion, useAnimationControls } from 'framer-motion';
 import { EASE_EDITORIAL } from '@/components/MotionPrimitives';
+import { useSound } from '@/components/SoundProvider';
 
 interface NuscoAnimatedLogoProps {
   ready?: boolean;
@@ -12,8 +13,10 @@ interface NuscoAnimatedLogoProps {
 export function NuscoAnimatedLogo({ ready = true }: NuscoAnimatedLogoProps) {
   const [hovered, setHovered] = useState(false);
   const beanBounceControls = useAnimationControls();
+  const { playHotPour } = useSound();
 
   const triggerBeanBounce = useCallback(() => {
+    playHotPour();
     beanBounceControls.stop();
     void beanBounceControls.start({
       y: [0, -24, 0, -11, 0, -4, 0],
@@ -26,10 +29,11 @@ export function NuscoAnimatedLogo({ ready = true }: NuscoAnimatedLogoProps) {
         ease: 'easeInOut',
       },
     });
-  }, [beanBounceControls]);
+  }, [beanBounceControls, playHotPour]);
 
   return (
     <div
+      data-cursor="BOUNCE"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={triggerBeanBounce}

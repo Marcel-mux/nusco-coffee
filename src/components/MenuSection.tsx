@@ -1,10 +1,26 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Copy, Plus, Minus, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
+import {
+  Check,
+  Cloud,
+  Coffee,
+  Copy,
+  Flame,
+  Minus,
+  Plus,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Sun,
+  X,
+  Zap,
+} from 'lucide-react';
 import { MENU_CATEGORIES, MENU_ITEMS, type MenuCategory, type MenuItem } from '@/data/menu';
 import { copyToClipboard } from '@/lib/clipboard';
+import { useAtmosphere, type AtmosphereMood } from '@/components/AtmosphereContext';
+import { useSound } from '@/components/SoundProvider';
 import {
   EASE_EDITORIAL,
   RevealObject,
@@ -22,6 +38,67 @@ interface OrderEntry {
   qty: number;
 }
 
+interface MoodPairing {
+  id: string;
+  label: string;
+  mood: AtmosphereMood;
+  icon: typeof Sun;
+  title: string;
+  summary: string;
+  items: Array<{ name: string; variant: 'Hot' | 'Ice' | 'Regular'; price: number }>;
+}
+
+const MOOD_PAIRINGS: MoodPairing[] = [
+  {
+    id: 'heat',
+    label: 'Panas abis dari site',
+    mood: 'citrus',
+    icon: Sun,
+    title: 'Nusco Citrus (Ice · 23K) + French Fries (20K)',
+    summary: 'Asam segar citrus & espresso dingin buat reset panas siang IKN.',
+    items: [
+      { name: 'Nusco Citrus', variant: 'Ice', price: 23 },
+      { name: 'French Fries', variant: 'Regular', price: 20 },
+    ],
+  },
+  {
+    id: 'focus',
+    label: 'Butuh fokus pagi',
+    mood: 'berry',
+    icon: Zap,
+    title: 'Berrycano (Hot · 20K) + Gyoza (20K)',
+    summary: 'Body americano tajam dengan aroma dark berry biar langsung melek.',
+    items: [
+      { name: 'Berrycano', variant: 'Hot', price: 20 },
+      { name: 'Gyoza', variant: 'Regular', price: 20 },
+    ],
+  },
+  {
+    id: 'chill',
+    label: 'Creamy & santai sore',
+    mood: 'blanc',
+    icon: Cloud,
+    title: 'Mont Blanc (Ice · 28K) + Mix Platter (35K)',
+    summary: 'Velvety cold cream crown di atas espresso dingin buat ngobrol santai.',
+    items: [
+      { name: 'Mont Blanc', variant: 'Ice', price: 28 },
+      { name: 'Mix Platter', variant: 'Regular', price: 35 },
+    ],
+  },
+  {
+    id: 'comfort',
+    label: 'Klasik & nyaman',
+    mood: 'citrus',
+    icon: Coffee,
+    title: 'Aren Latte (Ice · 23K) + Indomie (18K)',
+    summary: 'Kombo andalan harian Project DPR 2—manis aren pas & hangat bikin kenyang.',
+    items: [
+      { name: 'Aren Latte', variant: 'Ice', price: 23 },
+      { name: 'Indomie', variant: 'Regular', price: 18 },
+    ],
+  },
+];
+
 export function MenuSection() {
   const [activeCategory, setActiveCategory] = useState<MenuCategory>('Coffee');
   const [tempFilter, setTempFilter] = useState<TempFilter>('all');
@@ -31,6 +108,39 @@ export function MenuSection() {
   const [order, setOrder] = useState<OrderEntry[]>([]);
   const [trayOpen, setTrayOpen] = useState(false);
   const [copiedOrder, setCopiedOrder] = useState(false);
+  const [activeMoodId, setActiveMoodId] = useState<string>('heat');
+  const [addedPairingId, setAddedPairingId] = useState<string | null>(null);
+  const { setMood } = useAtmosphere();
+  const { playIceClink, playHotPour, playTap } = useSound();
+
+  const activePairing =
+    MOOD_PAIRINGS.find((p) => p.id === activeMoodId) ?? MOOD_PAIRINGS[0];
+  const activePairingTotal = activePairing.items.reduce((sum, i) => sum + i.price, 0);
+
+  const appendOrderEntries = useCallback(
+    (entries: Array<{ name: string; variant: 'Hot' | 'Ice' | 'Regular'; price: number }>) => {
+      setOrder((prev) => {
+        const next = [...prev];
+        for (const entry of entries) {
+          const key = `${entry.name}-${entry.variant}`;
+          const existingIdx = next.findIndex((e) => e.key === key);
+          if (existingIdx >= 0) {
+            next[existingIdx] = { ...next[existingIdx], qty: next[existingIdx].qty + 1 };
+          } else {
+            next.push({
+              key,
+              name: entry.name,
+              variant: entry.variant,
+              price: entry.price,
+              qty: 1,
+            });
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
 
   const categoryItems = useMemo(
     () => MENU_ITEMS.filter((item) => item.category === activeCategory),
@@ -56,9 +166,20 @@ export function MenuSection() {
       setTempFilter('all');
       setQuery(name);
     };
+    const onAddOrder = (e: Event) => {
+      const entries = (
+        e as CustomEvent<Array<{ name: string; variant: 'Hot' | 'Ice' | 'Regular'; price: number }>>
+      ).detail;
+      if (!Array.isArray(entries) || entries.length === 0) return;
+      appendOrderEntries(entries);
+    };
     window.addEventListener('nusco:select-menu', onSelectItem);
-    return () => window.removeEventListener('nusco:select-menu', onSelectItem);
-  }, []);
+    window.addEventListener('nusco:add-order', onAddOrder);
+    return () => {
+      window.removeEventListener('nusco:select-menu', onSelectItem);
+      window.removeEventListener('nusco:add-order', onAddOrder);
+    };
+  }, [appendOrderEntries]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -77,17 +198,29 @@ export function MenuSection() {
 
   const addOrder = (item: MenuItem, variant: 'Hot' | 'Ice' | 'Regular', price: number) => {
     const key = `${item.name}-${variant}`;
+    if (variant === 'Ice') {
+      playIceClink();
+    } else if (variant === 'Hot') {
+      playHotPour();
+    } else {
+      playTap();
+    }
     setJustAddedKey(key);
     setTimeout(() => {
       setJustAddedKey((curr) => (curr === key ? null : curr));
     }, 650);
-    setOrder((prev) => {
-      const existing = prev.find((e) => e.key === key);
-      if (existing) {
-        return prev.map((e) => (e.key === key ? { ...e, qty: e.qty + 1 } : e));
-      }
-      return [...prev, { key, name: item.name, variant, price, qty: 1 }];
-    });
+    appendOrderEntries([{ name: item.name, variant, price }]);
+  };
+
+  const handleAddPairing = (pairing: MoodPairing) => {
+    appendOrderEntries(pairing.items);
+    const hasIce = pairing.items.some((i) => i.variant === 'Ice');
+    if (hasIce) playIceClink();
+    else playHotPour();
+    setAddedPairingId(pairing.id);
+    setTimeout(() => {
+      setAddedPairingId((curr) => (curr === pairing.id ? null : curr));
+    }, 1000);
   };
 
   const updateQty = (key: string, delta: number) => {
@@ -144,6 +277,92 @@ export function MenuSection() {
         />
       </div>
 
+      {/* Barista Mood Matcher */}
+      <RevealObject delay={0.08} className="mb-10">
+        <div
+          data-cursor="MATCH"
+          className="rounded-3xl border border-black/10 bg-surface/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_10px_30px_rgba(22,20,18,0.05)] backdrop-blur-xl backdrop-saturate-150 sm:p-5 dark:border-white/12 dark:bg-[#111114]/60 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_12px_36px_rgba(0,0,0,0.4)]"
+        >
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+              <Flame className="h-3.5 w-3.5" />
+              <span>Barista Mood Matcher</span>
+            </span>
+            <span className="font-mono text-[11px] text-secondary">
+              Lagi butuh vibes apa sekarang?
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {MOOD_PAIRINGS.map((pairing) => {
+              const Icon = pairing.icon;
+              const selected = pairing.id === activePairing.id;
+              return (
+                <button
+                  key={pairing.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveMoodId(pairing.id);
+                    setMood(pairing.mood);
+                    playTap();
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                    selected
+                      ? 'border-accent bg-accent text-on-accent shadow-[0_6px_18px_rgba(229,154,56,0.28)]'
+                      : 'border-black/10 bg-ground/60 text-secondary hover:border-accent/45 hover:text-primary dark:border-white/10 dark:bg-[#18181D]/70'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{pairing.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePairing.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+              className="mt-4 flex flex-col justify-between gap-3.5 rounded-2xl border border-black/[0.07] bg-ground/55 px-4 py-3.5 sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#070709]/55"
+            >
+              <div>
+                <p className="text-sm font-semibold text-primary">{activePairing.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-secondary">
+                  {activePairing.summary}
+                </p>
+              </div>
+              <motion.button
+                type="button"
+                data-cursor="+ ADD"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => handleAddPairing(activePairing)}
+                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs font-semibold transition-colors ${
+                  addedPairingId === activePairing.id
+                    ? 'bg-status-open text-on-accent'
+                    : 'bg-primary text-on-accent hover:bg-accent hover:text-on-accent'
+                }`}
+              >
+                {addedPairingId === activePairing.id ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Pairing Added</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Pairing · {activePairingTotal}K</span>
+                  </>
+                )}
+              </motion.button>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </RevealObject>
+
       {/* Controls Bar */}
       <RevealObject delay={0.12} className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Category Pills */}
@@ -155,6 +374,7 @@ export function MenuSection() {
                 key={category}
                 type="button"
                 onClick={() => {
+                  playTap();
                   setHasFiltered(true);
                   setQuery('');
                   setActiveCategory(category);
@@ -352,6 +572,7 @@ export function MenuSection() {
                         {item.hot ? (
                           <motion.button
                             type="button"
+                            data-cursor="+ HOT"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.92 }}
                             onClick={() => addOrder(item, 'Hot', item.hot!)}
@@ -378,6 +599,7 @@ export function MenuSection() {
                         {item.ice ? (
                           <motion.button
                             type="button"
+                            data-cursor="+ ICE"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.92 }}
                             onClick={() => addOrder(item, 'Ice', item.ice!)}
@@ -405,6 +627,7 @@ export function MenuSection() {
                       {item.price ? (
                         <motion.button
                           type="button"
+                          data-cursor="+ ADD"
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.92 }}
                           onClick={() => addOrder(item, 'Regular', item.price!)}

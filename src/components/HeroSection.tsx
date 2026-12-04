@@ -3,7 +3,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDownRight, MapPin } from 'lucide-react';
-import { BeamsCanvas } from '@/components/BeamsCanvas';
 import { NuscoAnimatedLogo } from '@/components/NuscoAnimatedLogo';
 import {
   EASE_EDITORIAL,
@@ -31,18 +30,16 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="top"
-      className="bg-arch-grid relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-20"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-20"
     >
-      <BeamsCanvas />
-
-      {/* Vignette fade into ground so transitions have zero seam */}
+      {/* Masked architectural grid so persistent crema fluid shines cleanly */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_22%,var(--ground)_88%)]"
+        className="bg-arch-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_80%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ground via-ground/80 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,color-mix(in_srgb,var(--ground)_48%,transparent)_95%)]"
       />
 
       <motion.div
@@ -99,20 +96,24 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
           transition={{ duration: 0.7, delay: ready ? 0.82 : 0, ease: EASE_EDITORIAL }}
           className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
         >
-          <MagneticButton
-            href="#menu"
-            className="group inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-on-accent transition-colors duration-300 hover:bg-accent hover:text-on-accent"
-          >
-            <span>Explore Menu</span>
-            <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-          </MagneticButton>
+          <div data-cursor="MENU">
+            <MagneticButton
+              href="#menu"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-on-accent transition-colors duration-300 hover:bg-accent hover:text-on-accent"
+            >
+              <span>Explore Menu</span>
+              <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </MagneticButton>
+          </div>
 
-          <MagneticButton
-            href="#visit"
-            className="inline-flex items-center gap-2.5 rounded-full border border-black/15 bg-surface/80 px-7 py-3.5 font-mono text-xs tracking-[0.14em] text-primary backdrop-blur-md transition-colors duration-300 hover:border-accent/50 hover:bg-surface-elevated dark:border-white/15 dark:bg-[#111114]/75 dark:hover:bg-[#18181D]"
-          >
-            <span>09:00 – 19:00 WITA</span>
-          </MagneticButton>
+          <div data-cursor="WITA">
+            <MagneticButton
+              href="#visit"
+              className="inline-flex items-center gap-2.5 rounded-full border border-black/15 bg-surface/80 px-7 py-3.5 font-mono text-xs tracking-[0.14em] text-primary backdrop-blur-md transition-colors duration-300 hover:border-accent/50 hover:bg-surface-elevated dark:border-white/15 dark:bg-[#111114]/75 dark:hover:bg-[#18181D]"
+            >
+              <span>09:00 – 19:00 WITA</span>
+            </MagneticButton>
+          </div>
         </motion.div>
       </motion.div>
 

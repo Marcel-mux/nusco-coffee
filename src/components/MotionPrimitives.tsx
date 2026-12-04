@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import {
   motion,
   useInView,
+  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
@@ -163,28 +164,71 @@ export function RevealObject({
 interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
+  tilt?: boolean;
+  spotlightColor?: string;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+  cursorLabel?: string;
 }
 
-export function SpotlightCard({ children, className = '' }: SpotlightCardProps) {
+export function SpotlightCard({
+  children,
+  className = '',
+  tilt = false,
+  spotlightColor,
+  onMouseEnter,
+  onMouseLeave,
+  cursorLabel,
+}: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState({ x: 50, y: 50, visible: false });
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 24, mass: 0.45 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 24, mass: 0.45 });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    setPos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      visible: true,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setPos({ x, y, visible: true });
+
+    if (tilt && e.pointerType === 'mouse') {
+      const px = x / Math.max(rect.width, 1);
+      const py = y / Math.max(rect.height, 1);
+      rawRotateX.set((0.5 - py) * 7.5);
+      rawRotateY.set((px - 0.5) * 8.5);
+    }
   };
 
+  const handlePointerLeave = () => {
+    setPos((p) => ({ ...p, visible: false }));
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+    onMouseLeave?.();
+  };
+
+  const glow = spotlightColor ?? 'var(--spotlight-rgba)';
+
   return (
-    <div
+    <motion.div
       ref={cardRef}
+      data-cursor={cursorLabel}
+      onMouseEnter={onMouseEnter}
       onPointerMove={handlePointerMove}
-      onPointerLeave={() => setPos((p) => ({ ...p, visible: false }))}
+      onPointerLeave={handlePointerLeave}
+      style={
+        tilt
+          ? {
+              rotateX,
+              rotateY,
+              transformPerspective: 1000,
+              transformStyle: 'preserve-3d',
+            }
+          : undefined
+      }
       className={`relative overflow-hidden ${className}`}
     >
       <div
@@ -192,11 +236,20 @@ export function SpotlightCard({ children, className = '' }: SpotlightCardProps) 
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: pos.visible ? 1 : 0,
-          background: `radial-gradient(380px circle at ${pos.x}px ${pos.y}px, var(--spotlight-rgba), transparent 65%)`,
+          background: `radial-gradient(380px circle at ${pos.x}px ${pos.y}px, ${glow}, transparent 65%)`,
+        }}
+      />
+      {/* Subtle specular sheen sweep */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: pos.visible ? 0.55 : 0,
+          background: `radial-gradient(220px circle at ${pos.x}px ${pos.y}px, rgba(255,255,255,0.09), transparent 70%)`,
         }}
       />
       {children}
-    </div>
+    </motion.div>
   );
 }
 

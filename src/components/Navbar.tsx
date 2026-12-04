@@ -3,8 +3,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, VolumeX, X } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/components/MotionPrimitives';
+import { useSound } from '@/components/SoundProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
 const NAV_ITEMS = [
@@ -39,6 +40,7 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState<string>('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, mounted, toggleTheme } = useTheme();
+  const { enabled: soundEnabled, toggleSound, playTap } = useSound();
 
   const snapshot = useSyncExternalStore(
     subscribeWitaMinute,
@@ -143,8 +145,35 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <motion.button
             type="button"
+            data-cursor="SOUND"
+            whileTap={{ scale: 0.92 }}
+            onClick={toggleSound}
+            aria-label={soundEnabled ? 'Mute café ambience and SFX' : 'Enable café ambience and SFX'}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Café SFX & Ambience ON' : 'Enable Café SFX & Ambience'}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[10px] uppercase tracking-wider transition-all ${
+              soundEnabled
+                ? 'border-accent/60 bg-accent/15 text-primary shadow-[0_0_16px_rgba(229,154,56,0.22)]'
+                : 'border-black/10 bg-black/[0.03] text-secondary hover:border-accent/50 hover:text-primary dark:border-white/10 dark:bg-white/[0.04]'
+            }`}
+          >
+            {soundEnabled ? (
+              <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+                <span className="animate-eq-1 h-full w-[2px] rounded-full bg-accent" />
+                <span className="animate-eq-2 h-full w-[2px] rounded-full bg-accent" />
+                <span className="animate-eq-3 h-full w-[2px] rounded-full bg-accent" />
+              </span>
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden md:inline">{soundEnabled ? 'SFX ON' : 'SFX'}</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
             whileTap={{ scale: 0.9 }}
             onClick={(e) => {
+              playTap();
               const rect = e.currentTarget.getBoundingClientRect();
               toggleTheme({
                 x: rect.left + rect.width / 2,
