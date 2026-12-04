@@ -1,26 +1,143 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #f6f2ea;
+  --surface: #fdfbf7;
+  --surface-elevated: #efe9dd;
+  --border: #dfd7c9;
+  --primary: #161412;
+  --secondary: #645e55;
+  --accent: #c47a1b;
+  --accent-hover: #a66412;
+  --on-accent: #fdfbf7;
+  --status-open: #059669;
+  --grid-line: rgba(22, 20, 18, 0.045);
+  --spotlight-rgba: rgba(196, 122, 27, 0.13);
+}
+
+.dark {
+  --ground: #070709;
+  --surface: #111114;
+  --surface-elevated: #18181d;
+  --border: #27272e;
+  --primary: #f7f5f0;
+  --secondary: #a6a49e;
+  --accent: #e59a38;
+  --accent-hover: #f3b35c;
+  --on-accent: #070709;
+  --status-open: #34d399;
+  --grid-line: rgba(247, 245, 240, 0.03);
+  --spotlight-rgba: rgba(229, 154, 56, 0.14);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border-subtle: var(--border);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-status-open: var(--status-open);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--ground);
+  color: var(--primary);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ground);
+  color: var(--primary);
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* White transparent PNG logo assets adapt cleanly to espresso ink in light mode */
+.nusco-logo-img {
+  filter: brightness(0) saturate(100%) opacity(0.92);
+  transition: filter 0.35s ease;
+}
+
+.dark .nusco-logo-img {
+  filter: none;
+}
+
+/* Subtle architectural grid texture */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Infinite smooth marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Smooth circular View Transition for light/dark theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Fallback crossfade for browsers without View Transitions API */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
 }
