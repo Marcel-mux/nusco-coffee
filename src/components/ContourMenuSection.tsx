@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MENU_CATEGORIES, type MenuCategory } from '@/data/menu';
 import { CONTOUR_COPY, type LayerKey } from '@/data/contour';
@@ -45,6 +45,19 @@ export function ContourMenuSection({
   onAddOrder,
 }: ContourMenuSectionProps) {
   const [justAddedKey, setJustAddedKey] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0]?.isIntersecting) {
+        onFocusRow(null);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onFocusRow]);
 
   const activeLayerLabels = CONTOUR_COPY.layers.items
     .filter((l) => layers[l.key])
@@ -72,8 +85,8 @@ export function ContourMenuSection({
 
   return (
     <section
+      ref={sectionRef}
       className="sample"
-      id="menu"
       aria-labelledby="menu-heading"
       onPointerLeave={(e) => {
         if (e.pointerType !== 'touch') onFocusRow(null);
@@ -84,7 +97,7 @@ export function ContourMenuSection({
         <span className="gap-label mono">{CONTOUR_COPY.sample.flyover}</span>
       </div>
 
-      <div className="container">
+      <div className="container" id="menu">
         <ContourReveal>
           <p className="eyebrow mono scrim">{CONTOUR_COPY.sample.eyebrow}</p>
         </ContourReveal>
@@ -178,6 +191,9 @@ export function ContourMenuSection({
                   </span>
                   <span role="columnheader" className="desktop-ice">
                     Ice / Price
+                  </span>
+                  <span role="columnheader" className="mobile-prices">
+                    Price
                   </span>
                   <span role="columnheader" className="c5-zone">
                     Tier

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
   CONTOUR_COPY,
@@ -33,6 +33,18 @@ export default function Home() {
   const [order, setOrder] = useState<OrderItem[]>([]);
   const [dockExpanded, setDockExpanded] = useState(false);
   const [dockCopied, setDockCopied] = useState(false);
+  const [orderSectionInView, setOrderSectionInView] = useState(false);
+
+  useEffect(() => {
+    const el = document.getElementById('order');
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setOrderSectionInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleLayer = useCallback((key: LayerKey) => {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -124,7 +136,7 @@ export default function Home() {
         rankedRows={visibleRows.length > 0 ? visibleRows : rankedRows}
         focusedId={focusedId}
         formFocused={formFocused}
-        hasOrder={totalItems > 0}
+        hasOrder={totalItems > 0 && !orderSectionInView}
       />
 
       {/* Floating Glass Pill Navbar */}
@@ -239,8 +251,8 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Floating Order Slip Dock */}
-      {totalItems > 0 && (
+      {/* Floating Order Slip Dock (auto-hides when already inside Section 04 Order Form) */}
+      {totalItems > 0 && !orderSectionInView && (
         <div className="order-dock" role="region" aria-label="Active order slip">
           {dockExpanded && (
             <div className="order-dock-body" data-lenis-prevent>

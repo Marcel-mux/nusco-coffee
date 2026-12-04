@@ -118,6 +118,23 @@ export function ContourNav({ orderCount }: { orderCount: number }) {
             {link.label}
           </a>
         ))}
+        <div
+          className="mono"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 14px 6px',
+            marginTop: '4px',
+            borderTop: '1px solid var(--hair)',
+            fontSize: '0.7rem',
+            letterSpacing: '0.08em',
+            color: 'color-mix(in srgb, var(--fg) 68%, var(--grey))',
+          }}
+        >
+          <span className={`wita-dot ${isOpen ? 'is-open' : ''}`} aria-hidden="true" />
+          <span>{isOpen ? `OPEN · ${timeLabel}` : `CLOSED · ${timeLabel}`}</span>
+        </div>
       </div>
     </header>
   );

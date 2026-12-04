@@ -135,7 +135,7 @@ p {
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--grey);
+  color: color-mix(in srgb, var(--fg) 56%, var(--grey));
 }
 
 h1,
@@ -586,7 +586,7 @@ canvas.stage {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 150px 0 110px;
+  padding: 192px 0 110px;
 }
 
 .hero::before {
@@ -1021,15 +1021,15 @@ span.scrim {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0.35em 0.85em;
+  min-height: 40px;
+  padding: 0.4em 0.9em;
   border-radius: 999px;
   border: 1px solid var(--hair);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--fg) 72%, transparent);
+  color: color-mix(in srgb, var(--fg) 76%, transparent);
   background: transparent;
   transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
@@ -1072,15 +1072,15 @@ span.scrim {
 
 .rank-search-clear {
   position: absolute;
-  right: 8px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  color: var(--grey);
-  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--fg) 62%, var(--grey));
+  font-size: 0.9rem;
 }
 
 .rank-search-clear:hover {
@@ -1148,8 +1148,8 @@ span.scrim {
 
 .tr .c1 i {
   font-style: normal;
-  color: var(--grey);
-  font-size: 0.76rem;
+  color: color-mix(in srgb, var(--fg) 58%, var(--grey));
+  font-size: 0.78rem;
 }
 
 .new-tag {
@@ -1214,8 +1214,8 @@ span.scrim {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
-  padding: 0.25em 0.7em;
+  min-height: 36px;
+  padding: 0.3em 0.75em;
   border-radius: 999px;
   border: 1px solid var(--hair-2);
   font-family: var(--font-mono);
@@ -1304,9 +1304,9 @@ span.scrim {
 
 .foot {
   padding: 14px 20px;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   letter-spacing: 0.06em;
-  color: var(--grey);
+  color: color-mix(in srgb, var(--fg) 56%, var(--grey));
   line-height: 1.6;
   border-top: 1px solid var(--hair);
 }
@@ -1477,10 +1477,10 @@ span.scrim {
 
 label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--grey);
+  color: color-mix(in srgb, var(--fg) 58%, var(--grey));
 }
 
 input,
@@ -1669,8 +1669,8 @@ select:focus-visible {
 }
 
 .qty-ctrl button {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1703,7 +1703,7 @@ select:focus-visible {
 
 .footer-brand p {
   margin-top: 1rem;
-  color: var(--grey);
+  color: color-mix(in srgb, var(--fg) 58%, var(--grey));
   max-width: 32ch;
   font-size: 0.92rem;
 }
@@ -1746,14 +1746,15 @@ select:focus-visible {
   margin-top: 54px;
   padding-top: 18px;
   border-top: 1px solid var(--hair);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
-  color: var(--grey);
+  color: color-mix(in srgb, var(--fg) 56%, var(--grey));
 }
 
 section[id],
+div[id],
 footer[id] {
-  scroll-margin-top: 24px;
+  scroll-margin-top: 88px;
 }
 
 /* ── Reveal Transitions (transform + opacity only, 60 fps; SSR content stays visible) ── */
@@ -1812,8 +1813,13 @@ footer[id] {
     padding: 0.75em 1.2em;
   }
 
+  .nav-bar {
+    padding: 6px 6px 6px 14px;
+    gap: 10px;
+  }
+
   .nav-links,
-  .wita-pill-time {
+  .nav-bar .wita-pill {
     display: none;
   }
 
@@ -1822,12 +1828,12 @@ footer[id] {
   }
 
   .hero {
-    padding: 132px 0 96px;
+    padding: 168px 0 96px;
     justify-content: flex-start;
   }
 
   .hero-inner {
-    padding-top: 6vh;
+    padding-top: 2vh;
   }
 
   .hero::before {
@@ -1913,6 +1919,12 @@ footer[id] {
     display: flex;
     gap: 6px;
     align-items: center;
+    justify-content: flex-end;
+  }
+
+  .cat-pill,
+  .price-btn {
+    min-height: 44px;
   }
 
   .tr .desktop-hot,
