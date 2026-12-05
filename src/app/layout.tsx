@@ -1,35 +1,35 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Mono, Inter_Tight, Newsreader } from 'next/font/google';
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
 
-const interTight = Inter_Tight({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-inter-tight',
+  variable: '--font-plus-jakarta',
 });
 
-const newsreader = Newsreader({
+const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400'],
   style: ['italic'],
   display: 'swap',
-  variable: '--font-newsreader',
+  variable: '--font-fraunces',
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
   display: 'swap',
-  variable: '--font-ibm-plex-mono',
+  variable: '--font-jetbrains-mono',
 });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0A0B0A',
+  themeColor: '#080706',
 };
 
 export const metadata: Metadata = {
@@ -135,7 +135,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${interTight.variable} ${newsreader.variable} ${ibmPlexMono.variable}`}
+      className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script

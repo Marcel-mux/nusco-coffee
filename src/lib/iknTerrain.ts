@@ -157,9 +157,9 @@ export const IKN_SHARED_GLSL = `
 uniform float uTime;
 uniform vec2 uHill;
 uniform float uHillAmp;
-uniform float uTerrain;
-uniform float uSun;
-uniform float uGrid;
+uniform float uRoast;
+uniform float uCitrus;
+uniform float uComfort;
 uniform vec3 uSunDir;
 uniform vec3 uBg;
 uniform vec3 uFg;
@@ -232,15 +232,15 @@ float edgeFade(vec2 w) {
 
 vec3 layerColour(float h, vec3 n, vec2 w, float gd, out float lit) {
   float e = clamp((h + 0.9) / 3.8, 0.0, 1.0);
-  vec3 flatC = uFg * 0.30;
-  vec3 terrC = uFg * (0.30 + 0.72 * pow(max(e, 0.0001), 1.15));
-  vec3 col = mix(flatC, terrC, uTerrain);
+  vec3 flatC = uFg * 0.28;
+  vec3 roastC = uFg * (0.28 + 0.72 * pow(max(e, 0.0001), 1.15));
+  vec3 col = mix(flatC, roastC, uRoast);
   lit = clamp(dot(n, normalize(uSunDir)), 0.0, 1.0);
-  float sunMask = smoothstep(0.28, 0.94, lit);
-  vec3 sunC = mix(col * 0.30, uAccent * (0.58 + 0.76 * sunMask), smoothstep(0.1, 0.78, lit));
-  col = mix(col, sunC, uSun * 0.92);
+  float sunMask = smoothstep(0.26, 0.94, lit);
+  vec3 citrusC = mix(col * 0.30, uAccent * (0.58 + 0.78 * sunMask), smoothstep(0.1, 0.78, lit));
+  col = mix(col, citrusC, uCitrus * 0.92);
   float near = exp(-gd * gd * 0.65);
-  col = mix(col, mix(col, vec3(1.0), 0.85), uGrid * near);
+  col = mix(col, mix(col, vec3(1.0), 0.82), uComfort * near);
   return col;
 }
 `;

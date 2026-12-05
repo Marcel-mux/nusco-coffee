@@ -2,11 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
-import { CONTOUR_COPY, IKN_ORIGIN } from '@/data/contour';
-import type { OrderItem } from '@/components/ContourMenuSection';
-import { ContourReveal } from '@/components/ContourReveal';
+import { IKN_ORIGIN, NUSCO_COPY } from '@/data/nusco';
+import type { OrderItem } from '@/components/MenuExplorerSection';
+import { ScrollReveal } from '@/components/ScrollReveal';
 
-interface ContourOrderSectionProps {
+interface VisitOrderSectionProps {
   order: OrderItem[];
   onFormFocusChange: (focused: boolean) => void;
   onQuickAddSignature: () => void;
@@ -17,14 +17,14 @@ interface FieldErrors {
   team?: string;
 }
 
-export function ContourOrderSection({
+export function VisitOrderSection({
   order,
   onFormFocusChange,
   onQuickAddSignature,
-}: ContourOrderSectionProps) {
+}: VisitOrderSectionProps) {
   const [name, setName] = useState('');
   const [team, setTeam] = useState('');
-  const [pickup, setPickup] = useState(CONTOUR_COPY.order.pickupWindows[0]);
+  const [pickup, setPickup] = useState(NUSCO_COPY.order.pickupWindows[0]);
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -102,34 +102,34 @@ export function ContourOrderSection({
   };
 
   return (
-    <section className="demo" id="order" aria-labelledby="order-heading">
-      <div className="container demo-grid">
-        <div className="demo-copy scrim">
-          <ContourReveal>
-            <p className="eyebrow mono">{CONTOUR_COPY.order.eyebrow}</p>
-          </ContourReveal>
-          <ContourReveal delay={0.05}>
+    <section className="visit-section" id="order" aria-labelledby="order-heading">
+      <div className="container visit-grid">
+        <div className="visit-copy soft-backdrop">
+          <ScrollReveal>
+            <p className="eyebrow mono">{NUSCO_COPY.order.eyebrow}</p>
+          </ScrollReveal>
+          <ScrollReveal delay={0.05}>
             <h2 id="order-heading">
-              {CONTOUR_COPY.order.titleBefore} <em>{CONTOUR_COPY.order.titleItalic}</em>{' '}
-              {CONTOUR_COPY.order.titleAfter}
+              {NUSCO_COPY.order.titleBefore} <em>{NUSCO_COPY.order.titleItalic}</em>{' '}
+              {NUSCO_COPY.order.titleAfter}
             </h2>
-          </ContourReveal>
-          <ContourReveal delay={0.1}>
-            <p className="lede">{CONTOUR_COPY.order.sub}</p>
-          </ContourReveal>
+          </ScrollReveal>
+          <ScrollReveal delay={0.1}>
+            <p className="lede">{NUSCO_COPY.order.sub}</p>
+          </ScrollReveal>
 
-          <ContourReveal delay={0.14}>
+          <ScrollReveal delay={0.14}>
             <ol className="steps">
-              {CONTOUR_COPY.order.steps.map((step, idx) => (
+              {NUSCO_COPY.order.steps.map((step, idx) => (
                 <li key={step}>
                   <span className="mono">0{idx + 1}</span>
                   <span>{step}</span>
                 </li>
               ))}
             </ol>
-          </ContourReveal>
+          </ScrollReveal>
 
-          <ContourReveal delay={0.18}>
+          <ScrollReveal delay={0.18}>
             <div className="cta-row">
               <a
                 className="pill solid"
@@ -146,13 +146,13 @@ export function ContourOrderSection({
                 <span>{copiedAddr ? 'Address copied ✓' : 'Copy IKN address'}</span>
               </button>
             </div>
-          </ContourReveal>
+          </ScrollReveal>
         </div>
 
-        <ContourReveal delay={0.12}>
+        <ScrollReveal delay={0.12}>
           <div
-            className="demo-card"
-            id="demo-card"
+            className="order-panel"
+            id="order-panel"
             onFocus={() => onFormFocusChange(true)}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -176,9 +176,9 @@ export function ContourOrderSection({
                   <path d="M17 24.5l5 5 9-11" stroke="var(--accent)" strokeWidth="2.4" />
                 </svg>
                 <h3 ref={successHeadingRef} tabIndex={-1}>
-                  {CONTOUR_COPY.order.successTitle}
+                  {NUSCO_COPY.order.successTitle}
                 </h3>
-                <p>{CONTOUR_COPY.order.successBody}</p>
+                <p>{NUSCO_COPY.order.successBody}</p>
                 <pre className="receipt-pre">{receipt}</pre>
                 <div className="cta-row" style={{ marginTop: '8px' }}>
                   <button
@@ -293,7 +293,7 @@ export function ContourOrderSection({
                       value={pickup}
                       onChange={(e) => setPickup(e.target.value)}
                     >
-                      {CONTOUR_COPY.order.pickupWindows.map((win) => (
+                      {NUSCO_COPY.order.pickupWindows.map((win) => (
                         <option key={win} value={win}>
                           {win}
                         </option>
@@ -319,11 +319,11 @@ export function ContourOrderSection({
                     ↗
                   </b>
                 </button>
-                <p className="foot mono">{CONTOUR_COPY.order.privacy}</p>
+                <p className="board-footnote mono">{NUSCO_COPY.order.privacy}</p>
               </form>
             )}
           </div>
-        </ContourReveal>
+        </ScrollReveal>
       </div>
     </section>
   );

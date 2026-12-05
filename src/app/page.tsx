@@ -3,28 +3,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
-  CONTOUR_COPY,
-  CONTOUR_MENU,
+  NUSCO_COPY,
+  NUSCO_MENU,
   scoreMenuItem,
-  type LayerKey,
-} from '@/data/contour';
+  type TasteLayerKey,
+} from '@/data/nusco';
 import { copyToClipboard } from '@/lib/clipboard';
-import { ContourFieldSection } from '@/components/ContourFieldSection';
-import { ContourLayersSection } from '@/components/ContourLayersSection';
+import { FieldCraftSection } from '@/components/FieldCraftSection';
 import {
-  ContourMenuSection,
+  MenuExplorerSection,
   type CategoryFilter,
   type OrderItem,
-} from '@/components/ContourMenuSection';
-import { ContourNav } from '@/components/ContourNav';
-import { ContourOrderSection } from '@/components/ContourOrderSection';
-import { ContourTerrainStage } from '@/components/ContourTerrainStage';
+} from '@/components/MenuExplorerSection';
+import { NusantaraStage } from '@/components/NusantaraStage';
+import { NuscoNav } from '@/components/NuscoNav';
+import { TasteLayersSection } from '@/components/TasteLayersSection';
+import { VisitOrderSection } from '@/components/VisitOrderSection';
 
 export default function Home() {
-  const [layers, setLayers] = useState<Record<LayerKey, boolean>>({
-    terrain: true,
-    sun: false,
-    grid: false,
+  const [layers, setLayers] = useState<Record<TasteLayerKey, boolean>>({
+    roast: true,
+    citrus: false,
+    comfort: false,
   });
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<CategoryFilter>('Coffee');
@@ -46,12 +46,12 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  const toggleLayer = useCallback((key: LayerKey) => {
+  const toggleLayer = useCallback((key: TasteLayerKey) => {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
   const rankedRows = useMemo(() => {
-    return CONTOUR_MENU.map((item, idx) => ({
+    return NUSCO_MENU.map((item, idx) => ({
       ...item,
       score: scoreMenuItem(item, layers),
       _idx: idx,
@@ -130,8 +130,8 @@ export default function Home() {
         Skip to content
       </a>
 
-      {/* Live 200,000-point WebGL Nusantara fractal terrain + iso-lines + HUD */}
-      <ContourTerrainStage
+      {/* Live WebGL Nusantara KIPP IKN LiDAR topography & drink beacons */}
+      <NusantaraStage
         layers={layers}
         rankedRows={visibleRows.length > 0 ? visibleRows : rankedRows}
         focusedId={focusedId}
@@ -140,28 +140,28 @@ export default function Home() {
       />
 
       {/* Floating Glass Pill Navbar */}
-      <ContourNav orderCount={totalItems} />
+      <NuscoNav orderCount={totalItems} />
 
       <main id="top">
         {/* OPENING HERO */}
         <section className="hero" aria-label="Hero">
           <div className="container hero-inner">
-            <span className="chip mono">{CONTOUR_COPY.hero.eyebrow}</span>
+            <span className="chip mono">{NUSCO_COPY.hero.eyebrow}</span>
             <h1>
-              {CONTOUR_COPY.hero.headlineBefore}{' '}
-              <em>{CONTOUR_COPY.hero.headlineItalic}</em>{' '}
-              {CONTOUR_COPY.hero.headlineAfter}
+              {NUSCO_COPY.hero.headlineBefore}{' '}
+              <em>{NUSCO_COPY.hero.headlineItalic}</em>{' '}
+              {NUSCO_COPY.hero.headlineAfter}
             </h1>
-            <p className="sub">{CONTOUR_COPY.hero.sub}</p>
+            <p className="sub">{NUSCO_COPY.hero.sub}</p>
             <div className="cta-row">
               <a className="pill solid" href="#menu">
-                <span>{CONTOUR_COPY.hero.cta1}</span>
+                <span>{NUSCO_COPY.hero.cta1}</span>
                 <span className="arrow" aria-hidden="true">
                   ↗
                 </span>
               </a>
               <a className="pill ghost" href="#order">
-                <span>{CONTOUR_COPY.hero.cta2}</span>
+                <span>{NUSCO_COPY.hero.cta2}</span>
               </a>
             </div>
           </div>
@@ -169,19 +169,19 @@ export default function Home() {
           <div className="hero-foot mono" aria-hidden="true">
             <span className="hint">
               <i className="hint-line" />
-              <span>{CONTOUR_COPY.hero.hintScroll}</span>
+              <span>{NUSCO_COPY.hero.hintScroll}</span>
             </span>
-            <span className="hint-scale">{CONTOUR_COPY.hero.hintScale}</span>
+            <span className="hint-scale">{NUSCO_COPY.hero.hintScale}</span>
           </div>
         </section>
 
-        {/* 01 / THREE LAYERS */}
-        <ContourLayersSection layers={layers} onToggle={toggleLayer} />
+        {/* 01 / THREE TASTE LAYERS */}
+        <TasteLayersSection layers={layers} onToggle={toggleLayer} />
 
-        {/* DECK */}
-        <div className="deck" id="deck">
+        {/* CONTENT DECK */}
+        <div className="content-deck" id="content-deck">
           {/* 02 / DAILY POUR & MENU */}
-          <ContourMenuSection
+          <MenuExplorerSection
             layers={layers}
             allRows={rankedRows}
             visibleRows={visibleRows}
@@ -195,10 +195,10 @@ export default function Home() {
           />
 
           {/* 03 / IN THE FIELD */}
-          <ContourFieldSection />
+          <FieldCraftSection />
 
           {/* 04 / VISIT & ORDER */}
-          <ContourOrderSection
+          <VisitOrderSection
             order={order}
             onFormFocusChange={setFormFocused}
             onQuickAddSignature={() => addOrder('Nusco Citrus', 'Ice', 23)}
@@ -216,13 +216,13 @@ export default function Home() {
                     height={218}
                     style={{ height: '14px', width: 'auto' }}
                   />
-                  <span className="brand-name">{CONTOUR_COPY.brand.name}</span>
+                  <span className="brand-name">{NUSCO_COPY.brand.name}</span>
                 </a>
-                <p>{CONTOUR_COPY.footer.note}</p>
+                <p>{NUSCO_COPY.footer.note}</p>
               </div>
 
               <div className="footer-cols">
-                {CONTOUR_COPY.footer.columns.map((col) => (
+                {NUSCO_COPY.footer.columns.map((col) => (
                   <div key={col.title}>
                     <h3 className="mono-label">{col.title}</h3>
                     <ul>
@@ -244,8 +244,8 @@ export default function Home() {
             </div>
 
             <div className="container legal mono">
-              <span>{CONTOUR_COPY.footer.legal}</span>
-              <span>{CONTOUR_COPY.footer.coordLabel}</span>
+              <span>{NUSCO_COPY.footer.legal}</span>
+              <span>{NUSCO_COPY.footer.coordLabel}</span>
             </div>
           </footer>
         </div>

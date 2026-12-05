@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MENU_CATEGORIES, type MenuCategory } from '@/data/menu';
-import { CONTOUR_COPY, type LayerKey } from '@/data/contour';
-import type { RankedMenuRow } from '@/components/ContourTerrainStage';
-import { ContourReveal } from '@/components/ContourReveal';
+import { NUSCO_COPY, type TasteLayerKey } from '@/data/nusco';
+import type { RankedMenuRow } from '@/components/NusantaraStage';
+import { ScrollReveal } from '@/components/ScrollReveal';
 
 export interface OrderItem {
   key: string;
@@ -17,8 +17,8 @@ export interface OrderItem {
 
 export type CategoryFilter = 'Featured' | MenuCategory;
 
-interface ContourMenuSectionProps {
-  layers: Record<LayerKey, boolean>;
+interface MenuExplorerSectionProps {
+  layers: Record<TasteLayerKey, boolean>;
   allRows: RankedMenuRow[];
   visibleRows: RankedMenuRow[];
   activeCat: CategoryFilter;
@@ -32,7 +32,7 @@ interface ContourMenuSectionProps {
 
 const FILTER_TABS: CategoryFilter[] = ['Featured', ...MENU_CATEGORIES];
 
-export function ContourMenuSection({
+export function MenuExplorerSection({
   layers,
   allRows,
   visibleRows,
@@ -43,7 +43,7 @@ export function ContourMenuSection({
   focusedId,
   onFocusRow,
   onAddOrder,
-}: ContourMenuSectionProps) {
+}: MenuExplorerSectionProps) {
   const [justAddedKey, setJustAddedKey] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -59,7 +59,7 @@ export function ContourMenuSection({
     return () => observer.disconnect();
   }, [onFocusRow]);
 
-  const activeLayerLabels = CONTOUR_COPY.layers.items
+  const activeLayerLabels = NUSCO_COPY.layers.items
     .filter((l) => layers[l.key])
     .map((l) => l.name.split(' ')[0].toUpperCase());
 
@@ -86,51 +86,51 @@ export function ContourMenuSection({
   return (
     <section
       ref={sectionRef}
-      className="sample"
+      className="menu-section"
       aria-labelledby="menu-heading"
       onPointerLeave={(e) => {
         if (e.pointerType !== 'touch') onFocusRow(null);
       }}
     >
       {/* Open 3D Fly-Over Window over Nusantara terrain */}
-      <div className="map-gap" aria-hidden="true">
-        <span className="gap-label mono">{CONTOUR_COPY.sample.flyover}</span>
+      <div className="terrain-window" aria-hidden="true">
+        <span className="window-caption mono">{NUSCO_COPY.sample.flyover}</span>
       </div>
 
       <div className="container" id="menu">
-        <ContourReveal>
-          <p className="eyebrow mono scrim">{CONTOUR_COPY.sample.eyebrow}</p>
-        </ContourReveal>
+        <ScrollReveal>
+          <p className="eyebrow mono soft-backdrop">{NUSCO_COPY.sample.eyebrow}</p>
+        </ScrollReveal>
 
-        <div className="sec-head scrim">
-          <ContourReveal>
+        <div className="sec-head soft-backdrop">
+          <ScrollReveal>
             <h2 id="menu-heading">
-              {CONTOUR_COPY.sample.titleBefore} <em>{CONTOUR_COPY.sample.titleItalic}</em>{' '}
-              {CONTOUR_COPY.sample.titleAfter}
+              {NUSCO_COPY.sample.titleBefore} <em>{NUSCO_COPY.sample.titleItalic}</em>{' '}
+              {NUSCO_COPY.sample.titleAfter}
             </h2>
-          </ContourReveal>
-          <ContourReveal delay={0.08}>
-            <p className="lede">{CONTOUR_COPY.sample.sub}</p>
-          </ContourReveal>
+          </ScrollReveal>
+          <ScrollReveal delay={0.08}>
+            <p className="lede">{NUSCO_COPY.sample.sub}</p>
+          </ScrollReveal>
         </div>
 
-        <ContourReveal delay={0.1}>
-          <div className="rank">
+        <ScrollReveal delay={0.1}>
+          <div className="menu-board">
             {/* Telemetry & Scoring Bar */}
-            <div className="rank-bar mono">
-              <span>{CONTOUR_COPY.sample.region}</span>
-              <span className="rank-scoring" aria-live="polite">
-                <em>{CONTOUR_COPY.sample.scoring}</em>
+            <div className="menu-board-bar mono">
+              <span>{NUSCO_COPY.sample.region}</span>
+              <span className="menu-scoring" aria-live="polite">
+                <em>{NUSCO_COPY.sample.scoring}</em>
                 <b className={activeLayerLabels.length ? '' : 'is-empty'}>
                   {activeLayerLabels.length
                     ? activeLayerLabels.join(' + ')
-                    : CONTOUR_COPY.sample.none}
+                    : NUSCO_COPY.sample.none}
                 </b>
               </span>
             </div>
 
             {/* Category Filter + Search */}
-            <div className="rank-controls">
+            <div className="menu-controls">
               <div className="cat-pills" role="tablist" aria-label="Menu categories">
                 {FILTER_TABS.map((tab) => {
                   const selected = !query.trim() && activeCat === tab;
@@ -152,7 +152,7 @@ export function ContourMenuSection({
                 })}
               </div>
 
-              <div className="rank-search">
+              <div className="menu-search">
                 <input
                   type="text"
                   value={query}
@@ -163,7 +163,7 @@ export function ContourMenuSection({
                 {query && (
                   <button
                     type="button"
-                    className="rank-search-clear"
+                    className="menu-search-clear"
                     aria-label="Clear search"
                     onClick={() => onChangeQuery('')}
                   >
@@ -173,10 +173,10 @@ export function ContourMenuSection({
               </div>
             </div>
 
-            {/* Ranked Interactive Table */}
-            <div className="rank-scroll">
-              <div className="rank-table" role="table" aria-label="Ranked nusco menu">
-                <div className="tr th" role="row">
+            {/* Ranked Interactive Menu Grid */}
+            <div className="menu-scroll">
+              <div className="menu-grid" role="table" aria-label="Ranked nusco menu">
+                <div className="menu-row th" role="row">
                   <span role="columnheader" className="c0">
                     #
                   </span>
@@ -231,7 +231,7 @@ export function ContourMenuSection({
                           transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
                           role="row"
                           data-id={row.id}
-                          className={`tr${isTop ? ' is-top' : ''}${idx < 3 ? ' is-pin' : ''}${
+                          className={`menu-row${isTop ? ' is-top' : ''}${idx < 3 ? ' is-pin' : ''}${
                             isFocused ? ' is-focus' : ''
                           }`}
                           onPointerEnter={(e) => {
@@ -332,7 +332,7 @@ export function ContourMenuSection({
                           </span>
 
                           <span role="cell" className="c5-zone">
-                            <span className={`zone zone-${row.badge.toLowerCase()}`}>
+                            <span className={`tier-pill tier-${row.badge.toLowerCase()}`}>
                               {row.badge}
                             </span>
                           </span>
@@ -351,9 +351,9 @@ export function ContourMenuSection({
               </div>
             </div>
 
-            <p className="foot mono">{CONTOUR_COPY.sample.footnote}</p>
+            <p className="board-footnote mono">{NUSCO_COPY.sample.footnote}</p>
           </div>
-        </ContourReveal>
+        </ScrollReveal>
       </div>
     </section>
   );

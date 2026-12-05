@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-interface ContourRevealProps {
+interface ScrollRevealProps {
   children: React.ReactNode;
   className?: string;
   delay?: number;
 }
 
-export function ContourReveal({ children, className = '', delay = 0 }: ContourRevealProps) {
+export function ScrollReveal({ children, className = '', delay = 0 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [hidden, setHidden] = useState(false);
 

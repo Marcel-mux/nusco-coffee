@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { CONTOUR_COPY } from '@/data/contour';
+import { NUSCO_COPY } from '@/data/nusco';
 
 function subscribeWita(cb: () => void) {
   const id = setInterval(cb, 30000);
@@ -23,7 +23,7 @@ function getServerWitaSnapshot() {
   return '1|--:-- WITA';
 }
 
-export function ContourNav({ orderCount }: { orderCount: number }) {
+export function NuscoNav({ orderCount }: { orderCount: number }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -73,11 +73,11 @@ export function ContourNav({ orderCount }: { orderCount: number }) {
             priority
             style={{ height: '14px', width: 'auto' }}
           />
-          <span className="brand-name">{CONTOUR_COPY.brand.name}</span>
+          <span className="brand-name">{NUSCO_COPY.brand.name}</span>
         </a>
 
         <ul className="nav-links">
-          {CONTOUR_COPY.nav.links.map((link) => (
+          {NUSCO_COPY.nav.links.map((link) => (
             <li key={link.href}>
               <a href={link.href}>{link.label}</a>
             </li>
@@ -93,7 +93,7 @@ export function ContourNav({ orderCount }: { orderCount: number }) {
 
           <a className="pill solid sm" href="#order">
             <span>
-              {orderCount > 0 ? `${CONTOUR_COPY.nav.cta} (${orderCount})` : CONTOUR_COPY.nav.cta}
+              {orderCount > 0 ? `${NUSCO_COPY.nav.cta} (${orderCount})` : NUSCO_COPY.nav.cta}
             </span>
           </a>
 
@@ -113,7 +113,7 @@ export function ContourNav({ orderCount }: { orderCount: number }) {
       </nav>
 
       <div className="menu-panel" id="menu-panel" hidden={!open}>
-        {CONTOUR_COPY.nav.links.map((link) => (
+        {NUSCO_COPY.nav.links.map((link) => (
           <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
             {link.label}
           </a>

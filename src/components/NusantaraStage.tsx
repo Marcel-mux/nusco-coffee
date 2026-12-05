@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { IKN_ORIGIN, type ContourMenuItem, type LayerKey } from '@/data/contour';
+import { IKN_ORIGIN, type NuscoMenuItem, type TasteLayerKey } from '@/data/nusco';
 import {
   IKN_CORRIDOR_NODES,
   IKN_CORRIDOR_SEGMENTS,
@@ -14,12 +14,12 @@ import {
   totalHeightIknCpu,
 } from '@/lib/iknTerrain';
 
-export interface RankedMenuRow extends ContourMenuItem {
+export interface RankedMenuRow extends NuscoMenuItem {
   score: number;
 }
 
-interface ContourTerrainStageProps {
-  layers: Record<LayerKey, boolean>;
+interface NusantaraStageProps {
+  layers: Record<TasteLayerKey, boolean>;
   rankedRows: RankedMenuRow[];
   focusedId: string | null;
   formFocused: boolean;
@@ -93,11 +93,11 @@ void main() {
   vec3 col = layerColour(totalH, n, w, gd, lit);
   // Subtle height boost so Istana Garuda crown and upper Kemenko terraces read unmistakably
   float archLift = 0.62 + 0.58 * clamp(yOff / 1.9, 0.0, 1.0);
-  col = mix(col, mix(uFg, uAccent, uSun * 0.78), 0.32) * aWeight * archLift;
+  col = mix(col, mix(uFg, uAccent, uCitrus * 0.78), 0.32) * aWeight * archLift;
 
   vec2 d = w - uHill;
   float glow = uHillAmp * exp(-dot(d, d) / 3.2);
-  col += mix(uFg, uAccent, uSun * 0.5) * glow * 0.48;
+  col += mix(uFg, uAccent, uCitrus * 0.5) * glow * 0.48;
 
   vec4 mv = modelViewMatrix * vec4(w.x, totalH + 0.012, w.y, 1.0);
   float depthFade = 1.0 - smoothstep(uFade.x, uFade.y, -mv.z);
@@ -131,8 +131,8 @@ void main() {
   float gh = H(w);
   float totalH = gh + yOff;
   float gd = gridDist(w);
-  vec3 baseCol = mix(uFg * 0.72, uAccent, uSun * 0.68);
-  baseCol = mix(baseCol, uFg, uGrid * exp(-gd * gd * 0.6) * 0.6);
+  vec3 baseCol = mix(uFg * 0.72, uAccent, uCitrus * 0.68);
+  baseCol = mix(baseCol, uFg, uComfort * exp(-gd * gd * 0.6) * 0.6);
 
   vec2 d = w - uHill;
   float glow = uHillAmp * exp(-dot(d, d) / 3.4);
@@ -140,7 +140,7 @@ void main() {
 
   vec4 mv = modelViewMatrix * vec4(w.x, totalH + 0.014, w.y, 1.0);
   float depthFade = 1.0 - smoothstep(uFade.x, uFade.y, -mv.z);
-  float lineStrength = mix(0.24, 0.54, uTerrain) * aWeight;
+  float lineStrength = mix(0.24, 0.54, uRoast) * aWeight;
   vCol = baseCol;
   vAlpha = clamp(lineStrength * edgeFade(w) * depthFade * (1.0 - uDim), 0.0, 0.85);
   gl_Position = projectionMatrix * mv;
@@ -202,11 +202,11 @@ void main() {
   float lit;
   vec3 tint = layerColour(vH, normalize(vN), vW, gd, lit);
 
-  vec3 body = uBg + uFg * (0.012 + 0.020 * clamp((vH + 1.0) / 3.2, 0.0, 1.0)) * uTerrain;
-  body += uAccent * (lit * lit * lit) * 0.075 * uSun;
+  vec3 body = uBg + uFg * (0.012 + 0.020 * clamp((vH + 1.0) / 3.2, 0.0, 1.0)) * uRoast;
+  body += uAccent * (lit * lit * lit) * 0.075 * uCitrus;
 
-  float lineAmt = mix(0.08, 1.0, uTerrain);
-  vec3 lineCol = mix(uFg, tint, 0.55 * uSun);
+  float lineAmt = mix(0.08, 1.0, uRoast);
+  vec3 lineCol = mix(uFg, tint, 0.55 * uCitrus);
   vec3 col = body;
   col += lineCol * (minor * 0.17 + major * 0.42) * lineAmt;
 
@@ -221,7 +221,7 @@ void main() {
     float dn = length(vW - uNode[i]);
     node = max(node, 1.0 - smoothstep(0.10, 0.17, dn));
   }
-  col += uFg * (corridor * 0.92 + node * 1.0 + bandAmt * 0.15) * uGrid;
+  col += uFg * (corridor * 0.92 + node * 1.0 + bandAmt * 0.15) * uComfort;
 
   col = col * fade + uBg * (1.0 - fade);
   gl_FragColor = vec4(mix(col, uBg, uDim), 1.0);
@@ -282,13 +282,13 @@ function formatElev(worldH: number) {
   return `${Math.round(IKN_ORIGIN.elev + worldH * 14)} M`;
 }
 
-export function ContourTerrainStage({
+export function NusantaraStage({
   layers,
   rankedRows,
   focusedId,
   formFocused,
   hasOrder = false,
-}: ContourTerrainStageProps) {
+}: NusantaraStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const coordsRef = useRef<HTMLElement | null>(null);
   const latRef = useRef<HTMLSpanElement | null>(null);
@@ -335,9 +335,9 @@ export function ContourTerrainStage({
     }
 
     const styles = getComputedStyle(document.documentElement);
-    const bgHex = styles.getPropertyValue('--bg').trim() || '#0A0B0A';
-    const fgHex = styles.getPropertyValue('--fg').trim() || '#E9E9E4';
-    const accentHex = styles.getPropertyValue('--accent').trim() || '#FF5B1F';
+    const bgHex = styles.getPropertyValue('--bg').trim() || '#080706';
+    const fgHex = styles.getPropertyValue('--fg').trim() || '#F7F5F0';
+    const accentHex = styles.getPropertyValue('--accent').trim() || '#E59A38';
 
     renderer.setClearColor(bgHex);
 
@@ -356,9 +356,9 @@ export function ContourTerrainStage({
       uTime: { value: 0 },
       uHill: { value: new THREE.Vector2(0.4, -1.6) },
       uHillAmp: { value: reducedMotion ? 1 : 0 },
-      uTerrain: { value: stateRef.current.layers.terrain ? 1 : 0 },
-      uSun: { value: stateRef.current.layers.sun ? 1 : 0 },
-      uGrid: { value: stateRef.current.layers.grid ? 1 : 0 },
+      uRoast: { value: stateRef.current.layers.roast ? 1 : 0 },
+      uCitrus: { value: stateRef.current.layers.citrus ? 1 : 0 },
+      uComfort: { value: stateRef.current.layers.comfort ? 1 : 0 },
       uSunDir: { value: new THREE.Vector3(0.6, 0.5, 0.4) },
       uBg: { value: bgVec },
       uFg: { value: fgVec },
@@ -589,8 +589,8 @@ export function ContourTerrainStage({
       const vh = window.innerHeight;
       const maxScroll = Math.max(WAYPOINT_COUNT, document.documentElement.scrollHeight - vh);
       const elLayers = document.getElementById('layers');
-      const elGap = document.querySelector('.map-gap');
-      const elRank = document.querySelector('.rank');
+      const elGap = document.querySelector('.terrain-window');
+      const elRank = document.querySelector('.menu-board');
       const elCraft = document.getElementById('craft');
       const elOrder = document.getElementById('order');
 
@@ -682,9 +682,9 @@ export function ContourTerrainStage({
     const isClearPoint = (px: number, py: number) => {
       if (px < 0 || py < 0 || px > sizeW || py > window.innerHeight) return false;
       const hit = document.elementFromPoint(px, py);
-      if (!hit || OPEN_TAGS.has(hit.tagName) || hit.id === 'deck') return true;
+      if (!hit || OPEN_TAGS.has(hit.tagName) || hit.id === 'content-deck') return true;
       return !hit.closest(
-        'h1,h2,h3,p,a,button,label,input,select,.chip,.gap-label,.layer-row,.legend,.rank,.stats,.logos,.demo-card,.steps,.nav-bar,.menu-panel,.footer-cols,.legal,.scrim,.coords,.order-dock'
+        'h1,h2,h3,p,a,button,label,input,select,.chip,.window-caption,.taste-row,.taste-legend,.menu-board,.stats,.pours-row,.order-panel,.steps,.nav-bar,.menu-panel,.footer-cols,.legal,.soft-backdrop,.ikn-telemetry,.order-dock'
       );
     };
 
@@ -721,9 +721,9 @@ export function ContourTerrainStage({
       uniforms.uTime.value = timeSec;
 
       const lLerp = reducedMotion ? 1 : damp(5, dt);
-      uniforms.uTerrain.value += ((activeLayers.terrain ? 1 : 0) - uniforms.uTerrain.value) * lLerp;
-      uniforms.uSun.value += ((activeLayers.sun ? 1 : 0) - uniforms.uSun.value) * lLerp;
-      uniforms.uGrid.value += ((activeLayers.grid ? 1 : 0) - uniforms.uGrid.value) * lLerp;
+      uniforms.uRoast.value += ((activeLayers.roast ? 1 : 0) - uniforms.uRoast.value) * lLerp;
+      uniforms.uCitrus.value += ((activeLayers.citrus ? 1 : 0) - uniforms.uCitrus.value) * lLerp;
+      uniforms.uComfort.value += ((activeLayers.comfort ? 1 : 0) - uniforms.uComfort.value) * lLerp;
 
       // Sweeping golden sunset azimuth across Istana Garuda & Sumbu Kebangsaan
       const sunAz = 2.15 + Math.sin(timeSec * 0.06) * 0.65;
@@ -1026,16 +1026,16 @@ export function ContourTerrainStage({
 
   return (
     <>
-      <canvas ref={canvasRef} className="stage" aria-hidden="true" />
+      <canvas ref={canvasRef} className="ikn-stage" aria-hidden="true" />
 
       {/* Live KIPP IKN Map Coordinates HUD */}
       <aside
         ref={coordsRef}
-        className={`coords ${hasOrder ? 'has-dock' : ''}`}
-        id="coords"
+        className={`ikn-telemetry ${hasOrder ? 'has-dock' : ''}`}
+        id="ikn-telemetry"
         aria-label="KIPP IKN Nusantara terrain coordinates under the pointer"
       >
-        <div className="coords-in">
+        <div className="ikn-telemetry-grid">
           <span className="k">LAT</span>
           <span className="v" ref={latRef}>
             0.9667° S
@@ -1060,7 +1060,7 @@ export function ContourTerrainStage({
       </aside>
 
       {/* Screen-Projected 3D Terrain Beacon Callout */}
-      <div ref={tagRef} className="parcel-tag" id="parcel-tag" aria-hidden="true">
+      <div ref={tagRef} className="beacon-callout" id="beacon-callout" aria-hidden="true">
         <span className="tag-line" />
         <span ref={tagBodyRef} className="tag-body">
           <b ref={tagIdRef}>N-03 · MONT BLANC</b>

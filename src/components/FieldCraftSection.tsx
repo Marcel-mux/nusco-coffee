@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CONTOUR_COPY } from '@/data/contour';
-import { ContourReveal } from '@/components/ContourReveal';
+import { NUSCO_COPY } from '@/data/nusco';
+import { ScrollReveal } from '@/components/ScrollReveal';
 
 function StatCounter({
   value,
@@ -65,23 +65,23 @@ function StatCounter({
   );
 }
 
-export function ContourFieldSection() {
+export function FieldCraftSection() {
   return (
-    <section className="numbers" id="craft" aria-labelledby="craft-heading">
+    <section className="craft-section" id="craft" aria-labelledby="craft-heading">
       <div className="container">
-        <ContourReveal>
-          <p className="eyebrow mono scrim">{CONTOUR_COPY.numbers.eyebrow}</p>
-        </ContourReveal>
-        <ContourReveal delay={0.05}>
-          <h2 id="craft-heading" className="narrow scrim">
-            {CONTOUR_COPY.numbers.titleBefore} <em>{CONTOUR_COPY.numbers.titleItalic}</em>{' '}
-            {CONTOUR_COPY.numbers.titleAfter}
+        <ScrollReveal>
+          <p className="eyebrow mono soft-backdrop">{NUSCO_COPY.numbers.eyebrow}</p>
+        </ScrollReveal>
+        <ScrollReveal delay={0.05}>
+          <h2 id="craft-heading" className="narrow soft-backdrop">
+            {NUSCO_COPY.numbers.titleBefore} <em>{NUSCO_COPY.numbers.titleItalic}</em>{' '}
+            {NUSCO_COPY.numbers.titleAfter}
           </h2>
-        </ContourReveal>
+        </ScrollReveal>
 
         <div className="stats">
-          {CONTOUR_COPY.numbers.stats.map((stat, idx) => (
-            <ContourReveal key={stat.label} className="stat" delay={idx * 0.07}>
+          {NUSCO_COPY.numbers.stats.map((stat, idx) => (
+            <ScrollReveal key={stat.label} className="stat" delay={idx * 0.07}>
               <div className="stat-num">
                 <StatCounter
                   value={stat.value}
@@ -90,20 +90,20 @@ export function ContourFieldSection() {
                 />
               </div>
               <p>{stat.label}</p>
-            </ContourReveal>
+            </ScrollReveal>
           ))}
         </div>
 
-        <ContourReveal className="logos-wrap" delay={0.12}>
-          <span className="mono-label scrim">{CONTOUR_COPY.numbers.logosLabel}</span>
-          <ul className="logos">
-            {CONTOUR_COPY.numbers.logos.map((item) => (
-              <li key={item.name} className={`logo logo-${item.style}`}>
+        <ScrollReveal className="pours-wrap" delay={0.12}>
+          <span className="mono-label soft-backdrop">{NUSCO_COPY.numbers.logosLabel}</span>
+          <ul className="pours-row">
+            {NUSCO_COPY.numbers.logos.map((item) => (
+              <li key={item.name} className={`pour-badge pour-${item.style}`}>
                 {item.name}
               </li>
             ))}
           </ul>
-        </ContourReveal>
+        </ScrollReveal>
       </div>
     </section>
   );

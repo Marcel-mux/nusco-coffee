@@ -1,16 +1,16 @@
 import type { MenuCategory } from '@/data/menu';
 
-export type LayerKey = 'terrain' | 'sun' | 'grid';
+export type TasteLayerKey = 'roast' | 'citrus' | 'comfort';
 
 export interface LayerSpec {
-  key: LayerKey;
+  key: TasteLayerKey;
   name: string;
   tag: string;
   desc: string;
   swatchClass: string;
 }
 
-export interface ContourMenuItem {
+export interface NuscoMenuItem {
   id: string;
   name: string;
   note: string;
@@ -20,10 +20,10 @@ export interface ContourMenuItem {
   price?: number;
   isNew?: boolean;
   badge: 'Signature' | 'Daily' | 'Kitchen';
-  /** Sensory layer weights 0-100: st = Roast & Body, ss = Bright & Citrus, sg = Comfort & Ice */
-  st: number;
-  ss: number;
-  sg: number;
+  /** Sensory taste profile scores (0-100) calibrated for Nusco's bar */
+  roast: number;
+  citrus: number;
+  comfort: number;
   /** 3D Nusantara terrain pin position (x in [-10..10], z in [-6..6]) */
   x: number;
   z: number;
@@ -37,13 +37,13 @@ export const IKN_ORIGIN = {
   mapsUrl: 'https://maps.google.com/?q=Kawasan+Legislatif+IKN',
 };
 
-export const LAYER_WEIGHTS: Record<LayerKey, number> = {
-  terrain: 0.3,
-  sun: 0.4,
-  grid: 0.3,
+export const TASTE_WEIGHTS: Record<TasteLayerKey, number> = {
+  roast: 0.3,
+  citrus: 0.4,
+  comfort: 0.3,
 };
 
-export const CONTOUR_COPY = {
+export const NUSCO_COPY = {
   brand: {
     name: 'NUSCO',
     tagline: 'COFFEE • MORE',
@@ -67,7 +67,7 @@ export const CONTOUR_COPY = {
     cta1: 'Explore full menu',
     cta2: 'Order & directions',
     hintScroll: 'SCROLL TO FLY OVER KIPP IKN',
-    hintScale: 'KIPP IKN NUSANTARA · CONTOUR 5 M · WGS 84',
+    hintScale: 'KIPP IKN NUSANTARA · 09:00–19:00 WITA · PROJECT DPR 2',
   },
   layers: {
     eyebrow: '01 / THREE LAYERS',
@@ -78,24 +78,24 @@ export const CONTOUR_COPY = {
     legendIdle: 'ACTIVE LAYERS',
     items: [
       {
-        key: 'terrain' as LayerKey,
+        key: 'roast' as TasteLayerKey,
         name: 'Roast & Body',
         tag: 'HIGHLAND ARABICA',
-        swatchClass: 'dot-terrain',
+        swatchClass: 'swatch-roast',
         desc: 'Elevation, roast structure and syrupy crema depth. Espresso classics and velvety Mont Blanc rise to the top; light refreshers step back.',
       },
       {
-        key: 'sun' as LayerKey,
+        key: 'citrus' as TasteLayerKey,
         name: 'Bright & Citrus',
         tag: 'IKN MIDDAY HEAT',
-        swatchClass: 'dot-sun',
+        swatchClass: 'swatch-citrus',
         desc: 'Zesty citrus peel, dark berry acidity and chilled sparkle calibrated for Kalimantan midday heat. Bright cold pours light up.',
       },
       {
-        key: 'grid' as LayerKey,
+        key: 'comfort' as TasteLayerKey,
         name: 'Comfort & Daily',
         tag: 'PROJECT DPR 2',
-        swatchClass: 'dot-grid',
+        swatchClass: 'swatch-comfort',
         desc: 'Smooth daily milk lattes, fresh teas and warm comfort kitchen built for long site shifts and unhurried afternoon resets.',
       },
     ] satisfies LayerSpec[],
@@ -203,7 +203,7 @@ export const CONTOUR_COPY = {
   },
 };
 
-export const CONTOUR_MENU: ContourMenuItem[] = [
+export const NUSCO_MENU: NuscoMenuItem[] = [
   // Coffee (11)
   {
     id: 'N-01',
@@ -214,9 +214,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     ice: 23,
     isNew: true,
     badge: 'Signature',
-    st: 78,
-    ss: 98,
-    sg: 82,
+    roast: 78,
+    citrus: 98,
+    comfort: 82,
     x: 6.1,
     z: 1.7,
   },
@@ -229,9 +229,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     ice: 23,
     isNew: true,
     badge: 'Signature',
-    st: 84,
-    ss: 95,
-    sg: 74,
+    roast: 84,
+    citrus: 95,
+    comfort: 74,
     x: 0.4,
     z: 1.1,
   },
@@ -243,9 +243,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     ice: 28,
     isNew: true,
     badge: 'Signature',
-    st: 97,
-    ss: 72,
-    sg: 94,
+    roast: 97,
+    citrus: 72,
+    comfort: 94,
     x: 0.0,
     z: -3.2,
   },
@@ -257,9 +257,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 20,
     ice: 23,
     badge: 'Daily',
-    st: 86,
-    ss: 58,
-    sg: 98,
+    roast: 86,
+    citrus: 58,
+    comfort: 98,
     x: -4.2,
     z: 1.2,
   },
@@ -271,9 +271,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 20,
     ice: 23,
     badge: 'Daily',
-    st: 88,
-    ss: 62,
-    sg: 95,
+    roast: 88,
+    citrus: 62,
+    comfort: 95,
     x: 0.8,
     z: 3.2,
   },
@@ -285,9 +285,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 20,
     ice: 23,
     badge: 'Daily',
-    st: 95,
-    ss: 76,
-    sg: 68,
+    roast: 95,
+    citrus: 76,
+    comfort: 68,
     x: 5.0,
     z: -4.4,
   },
@@ -299,9 +299,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 20,
     ice: 23,
     badge: 'Daily',
-    st: 82,
-    ss: 50,
-    sg: 91,
+    roast: 82,
+    citrus: 50,
+    comfort: 91,
     x: 3.4,
     z: 4.4,
   },
@@ -313,9 +313,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 20,
     ice: 23,
     badge: 'Daily',
-    st: 92,
-    ss: 56,
-    sg: 85,
+    roast: 92,
+    citrus: 56,
+    comfort: 85,
     x: 7.8,
     z: 0.2,
   },
@@ -326,9 +326,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 74,
-    ss: 55,
-    sg: 92,
+    roast: 74,
+    citrus: 55,
+    comfort: 92,
     x: -1.8,
     z: 1.8,
   },
@@ -339,9 +339,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 78,
-    ss: 52,
-    sg: 90,
+    roast: 78,
+    citrus: 52,
+    comfort: 90,
     x: -2.6,
     z: -2.4,
   },
@@ -352,9 +352,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 85,
-    ss: 48,
-    sg: 94,
+    roast: 85,
+    citrus: 48,
+    comfort: 94,
     x: 4.8,
     z: 3.6,
   },
@@ -367,9 +367,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 68,
-    ss: 60,
-    sg: 92,
+    roast: 68,
+    citrus: 60,
+    comfort: 92,
     x: 2.1,
     z: 2.8,
   },
@@ -380,9 +380,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 44,
-    ss: 48,
-    sg: 90,
+    roast: 44,
+    citrus: 48,
+    comfort: 90,
     x: 3.1,
     z: -2.9,
   },
@@ -393,9 +393,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 76,
-    ss: 42,
-    sg: 94,
+    roast: 76,
+    citrus: 42,
+    comfort: 94,
     x: 5.5,
     z: -0.9,
   },
@@ -406,9 +406,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 24,
-    ss: 94,
-    sg: 86,
+    roast: 24,
+    citrus: 94,
+    comfort: 86,
     x: -0.6,
     z: -1.4,
   },
@@ -419,9 +419,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 20,
-    ss: 98,
-    sg: 78,
+    roast: 20,
+    citrus: 98,
+    comfort: 78,
     x: 6.4,
     z: -2.8,
   },
@@ -432,9 +432,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 23,
     badge: 'Daily',
-    st: 22,
-    ss: 82,
-    sg: 88,
+    roast: 22,
+    citrus: 82,
+    comfort: 88,
     x: 1.9,
     z: 4.1,
   },
@@ -445,9 +445,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Non Coffee',
     ice: 7,
     badge: 'Daily',
-    st: 18,
-    ss: 90,
-    sg: 84,
+    roast: 18,
+    citrus: 90,
+    comfort: 84,
     x: -3.2,
     z: 0.6,
   },
@@ -461,9 +461,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     hot: 17,
     ice: 18,
     badge: 'Daily',
-    st: 58,
-    ss: 62,
-    sg: 84,
+    roast: 58,
+    citrus: 62,
+    comfort: 84,
     x: 0.4,
     z: -2.2,
   },
@@ -474,9 +474,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Tea',
     ice: 18,
     badge: 'Daily',
-    st: 42,
-    ss: 92,
-    sg: 82,
+    roast: 42,
+    citrus: 92,
+    comfort: 82,
     x: 3.8,
     z: -3.4,
   },
@@ -487,9 +487,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Tea',
     ice: 18,
     badge: 'Daily',
-    st: 38,
-    ss: 89,
-    sg: 86,
+    roast: 38,
+    citrus: 89,
+    comfort: 86,
     x: 5.2,
     z: 1.5,
   },
@@ -500,9 +500,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Tea',
     ice: 23,
     badge: 'Daily',
-    st: 40,
-    ss: 91,
-    sg: 88,
+    roast: 40,
+    citrus: 91,
+    comfort: 88,
     x: 2.3,
     z: 1.1,
   },
@@ -513,9 +513,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Tea',
     ice: 23,
     badge: 'Daily',
-    st: 66,
-    ss: 54,
-    sg: 92,
+    roast: 66,
+    citrus: 54,
+    comfort: 92,
     x: 7.0,
     z: 1.8,
   },
@@ -526,9 +526,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Tea',
     ice: 23,
     badge: 'Daily',
-    st: 58,
-    ss: 50,
-    sg: 90,
+    roast: 58,
+    citrus: 50,
+    comfort: 90,
     x: -1.4,
     z: 3.2,
   },
@@ -541,9 +541,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Snacks',
     price: 35,
     badge: 'Kitchen',
-    st: 62,
-    ss: 52,
-    sg: 98,
+    roast: 62,
+    citrus: 52,
+    comfort: 98,
     x: 4.1,
     z: 0.6,
   },
@@ -554,9 +554,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Snacks',
     price: 18,
     badge: 'Kitchen',
-    st: 54,
-    ss: 48,
-    sg: 96,
+    roast: 54,
+    citrus: 48,
+    comfort: 96,
     x: 1.4,
     z: -1.1,
   },
@@ -567,9 +567,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Snacks',
     price: 23,
     badge: 'Kitchen',
-    st: 64,
-    ss: 48,
-    sg: 99,
+    roast: 64,
+    citrus: 48,
+    comfort: 99,
     x: 2.9,
     z: -1.8,
   },
@@ -580,9 +580,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Snacks',
     price: 20,
     badge: 'Kitchen',
-    st: 58,
-    ss: 60,
-    sg: 92,
+    roast: 58,
+    citrus: 60,
+    comfort: 92,
     x: 5.8,
     z: -2.1,
   },
@@ -593,9 +593,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Snacks',
     price: 20,
     badge: 'Kitchen',
-    st: 50,
-    ss: 56,
-    sg: 94,
+    roast: 50,
+    citrus: 56,
+    comfort: 94,
     x: 0.6,
     z: 1.4,
   },
@@ -608,9 +608,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Add On',
     price: 6,
     badge: 'Kitchen',
-    st: 70,
-    ss: 54,
-    sg: 95,
+    roast: 70,
+    citrus: 54,
+    comfort: 95,
     x: 3.2,
     z: 0.8,
   },
@@ -621,9 +621,9 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Add On',
     price: 5,
     badge: 'Kitchen',
-    st: 48,
-    ss: 44,
-    sg: 92,
+    roast: 48,
+    citrus: 44,
+    comfort: 92,
     x: 1.8,
     z: 2.2,
   },
@@ -634,27 +634,27 @@ export const CONTOUR_MENU: ContourMenuItem[] = [
     category: 'Add On',
     price: 6,
     badge: 'Signature',
-    st: 89,
-    ss: 74,
-    sg: 78,
+    roast: 89,
+    citrus: 74,
+    comfort: 78,
     x: 4.9,
     z: -0.4,
   },
 ];
 
 export function scoreMenuItem(
-  item: ContourMenuItem,
-  layers: Record<LayerKey, boolean>
+  item: NuscoMenuItem,
+  layers: Record<TasteLayerKey, boolean>
 ): number {
-  const activeKeys = (Object.keys(layers) as LayerKey[]).filter((k) => layers[k]);
-  const totalWeight = activeKeys.reduce((acc, k) => acc + LAYER_WEIGHTS[k], 0);
+  const activeKeys = (Object.keys(layers) as TasteLayerKey[]).filter((k) => layers[k]);
+  const totalWeight = activeKeys.reduce((acc, k) => acc + TASTE_WEIGHTS[k], 0);
   if (!totalWeight) return 0;
-  const scores: Record<LayerKey, number> = {
-    terrain: item.st,
-    sun: item.ss,
-    grid: item.sg,
+  const scores: Record<TasteLayerKey, number> = {
+    roast: item.roast,
+    citrus: item.citrus,
+    comfort: item.comfort,
   };
   return Math.round(
-    activeKeys.reduce((acc, k) => acc + LAYER_WEIGHTS[k] * scores[k], 0) / totalWeight
+    activeKeys.reduce((acc, k) => acc + TASTE_WEIGHTS[k] * scores[k], 0) / totalWeight
   );
 }
