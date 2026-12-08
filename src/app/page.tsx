@@ -1,218 +1,348 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, Coffee, Flame, Snowflake, Sparkles } from 'lucide-react';
-import { HeroSection } from '@/components/HeroSection';
-import { MenuSection } from '@/components/MenuSection';
-import { Navbar } from '@/components/Navbar';
-import { Preloader } from '@/components/Preloader';
-import { VisitSection } from '@/components/VisitSection';
 import {
-  RevealObject,
-  RevealParagraph,
-  ScrollHighlightManifesto,
-  ScrollProgress,
-  SplitText,
-  SpotlightCard,
-} from '@/components/MotionPrimitives';
-
-const SIGNATURES = [
-  {
-    index: '01',
-    name: 'Nusco Citrus',
-    badge: 'NEW · HOT 20K / ICE 23K',
-    icon: Flame,
-    desc: 'Bright citrus zest lifted over crisp espresso. Engineered for warm Nusantara midday heat.',
-    notes: ['Citrus Peel', 'Crisp Espresso', 'Clean Finish'],
-  },
-  {
-    index: '02',
-    name: 'Berrycano',
-    badge: 'NEW · HOT 20K / ICE 23K',
-    icon: Coffee,
-    desc: 'Deep berry brightness layered into a sharp americano body—vibrant, juicy, and balanced.',
-    notes: ['Dark Berry', 'Black Coffee', 'Refreshing'],
-  },
-  {
-    index: '03',
-    name: 'Mont Blanc',
-    badge: 'NEW · ICE 28K',
-    icon: Snowflake,
-    desc: 'Velvety chilled cream crown resting over bold iced espresso with a silky aromatic finish.',
-    notes: ['Cold Cream', 'Chilled Espresso', 'Silky Body'],
-  },
-];
-
-const TICKER_ITEMS = [
-  'NUSCO · COFFEE • MORE',
-  'PROJECT DPR 2 · KAWASAN LEGISLATIF IKN',
-  'OPEN DAILY 09:00 – 19:00 WITA',
-  'NUSCO CITRUS · BERRYCANO · MONT BLANC',
-  'FROM THE HEART OF NUSANTARA',
-];
+  NUSCO_COPY,
+  NUSCO_MENU,
+  scoreMenuItem,
+  type TasteLayerKey,
+} from '@/data/nusco';
+import { copyToClipboard } from '@/lib/clipboard';
+import { FieldCraftSection } from '@/components/FieldCraftSection';
+import {
+  MenuExplorerSection,
+  type CategoryFilter,
+  type OrderItem,
+} from '@/components/MenuExplorerSection';
+import { NusantaraStage } from '@/components/NusantaraStage';
+import { NuscoNav } from '@/components/NuscoNav';
+import { TasteLayersSection } from '@/components/TasteLayersSection';
+import { VisitOrderSection } from '@/components/VisitOrderSection';
 
 export default function Home() {
-  const [heroReady, setHeroReady] = useState(false);
-  const handlePreloaderExit = useCallback(() => setHeroReady(true), []);
+  const [layers, setLayers] = useState<Record<TasteLayerKey, boolean>>({
+    roast: true,
+    citrus: false,
+    comfort: false,
+  });
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [activeCat, setActiveCat] = useState<CategoryFilter>('Coffee');
+  const [query, setQuery] = useState('');
+  const [formFocused, setFormFocused] = useState(false);
+  const [order, setOrder] = useState<OrderItem[]>([]);
+  const [dockExpanded, setDockExpanded] = useState(false);
+  const [dockCopied, setDockCopied] = useState(false);
+  const [orderSectionInView, setOrderSectionInView] = useState(false);
+
+  useEffect(() => {
+    const el = document.getElementById('order');
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setOrderSectionInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleLayer = useCallback((key: TasteLayerKey) => {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const rankedRows = useMemo(() => {
+    return NUSCO_MENU.map((item, idx) => ({
+      ...item,
+      score: scoreMenuItem(item, layers),
+      _idx: idx,
+    }))
+      .sort((a, b) => b.score - a.score || a._idx - b._idx)
+      .map((entry) => {
+        const { _idx, ...rest } = entry;
+        void _idx;
+        return rest;
+      });
+  }, [layers]);
+
+  const visibleRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q) {
+      return rankedRows.filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          r.note.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.id.toLowerCase().includes(q)
+      );
+    }
+    if (activeCat === 'Featured') {
+      return rankedRows.slice(0, 10);
+    }
+    return rankedRows.filter((r) => r.category === activeCat);
+  }, [activeCat, query, rankedRows]);
+
+  const addOrder = useCallback(
+    (name: string, variant: 'Hot' | 'Ice' | 'Regular', price: number) => {
+      const key = `${name}-${variant}`;
+      setOrder((prev) => {
+        const found = prev.find((e) => e.key === key);
+        if (found) {
+          return prev.map((e) => (e.key === key ? { ...e, qty: e.qty + 1 } : e));
+        }
+        return [...prev, { key, name, variant, price, qty: 1 }];
+      });
+    },
+    []
+  );
+
+  const updateQty = useCallback((key: string, delta: number) => {
+    setOrder((prev) =>
+      prev
+        .map((e) => (e.key === key ? { ...e, qty: e.qty + delta } : e))
+        .filter((e) => e.qty > 0)
+    );
+  }, []);
+
+  const totalItems = order.reduce((s, e) => s + e.qty, 0);
+  const totalPrice = order.reduce((s, e) => s + e.price * e.qty, 0);
+
+  const handleDockCopy = async () => {
+    const lines = [
+      'Order nusco — Project DPR 2 IKN:',
+      ...order.map(
+        (e) =>
+          `- ${e.qty}x ${e.name}${e.variant !== 'Regular' ? ` (${e.variant})` : ''} — ${
+            e.price * e.qty
+          }K`
+      ),
+      `Total: Rp ${(totalPrice * 1000).toLocaleString('id-ID')}`,
+    ].join('\n');
+    const ok = await copyToClipboard(lines);
+    if (ok) {
+      setDockCopied(true);
+      setTimeout(() => setDockCopied(false), 1800);
+    }
+  };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-ground text-primary">
-      <Preloader onExitStart={handlePreloaderExit} />
-      <ScrollProgress />
-      <Navbar />
+    <>
+      <a className="skip-link" href="#top">
+        Skip to content
+      </a>
 
-      <main>
-        {/* 00 · HERO */}
-        <HeroSection ready={heroReady} />
+      {/* Live WebGL Nusantara KIPP IKN LiDAR topography & drink beacons */}
+      <NusantaraStage
+        layers={layers}
+        rankedRows={visibleRows.length > 0 ? visibleRows : rankedRows}
+        focusedId={focusedId}
+        formFocused={formFocused}
+        hasOrder={totalItems > 0 && !orderSectionInView}
+      />
 
-        {/* KINETIC MARQUEE BAND */}
-        <div className="relative overflow-hidden border-y border-black/[0.08] bg-surface/75 py-3.5 backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#111114]/60">
-          <div className="animate-marquee flex items-center gap-10 font-mono text-[11px] uppercase tracking-[0.26em] text-secondary">
-            {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-              <div key={idx} className="flex shrink-0 items-center gap-10">
-                <span>{item}</span>
-                <span className="h-1 w-1 rounded-full bg-accent" />
+      {/* Floating Glass Pill Navbar */}
+      <NuscoNav orderCount={totalItems} />
+
+      <main id="top">
+        {/* OPENING HERO */}
+        <section className="hero" aria-label="Hero">
+          <div className="container hero-inner">
+            <span className="chip mono">{NUSCO_COPY.hero.eyebrow}</span>
+            <h1>
+              {NUSCO_COPY.hero.headlineBefore}{' '}
+              <em>{NUSCO_COPY.hero.headlineItalic}</em>{' '}
+              {NUSCO_COPY.hero.headlineAfter}
+            </h1>
+            <p className="sub">{NUSCO_COPY.hero.sub}</p>
+            <div className="cta-row">
+              <a className="pill solid" href="#menu">
+                <span>{NUSCO_COPY.hero.cta1}</span>
+                <span className="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+              <a className="pill ghost" href="#order">
+                <span>{NUSCO_COPY.hero.cta2}</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="hero-foot mono" aria-hidden="true">
+            <span className="hint">
+              <i className="hint-line" />
+              <span>{NUSCO_COPY.hero.hintScroll}</span>
+            </span>
+            <span className="hint-scale">{NUSCO_COPY.hero.hintScale}</span>
+          </div>
+        </section>
+
+        {/* 01 / THREE TASTE LAYERS */}
+        <TasteLayersSection layers={layers} onToggle={toggleLayer} />
+
+        {/* CONTENT DECK */}
+        <div className="content-deck" id="content-deck">
+          {/* 02 / DAILY POUR & MENU */}
+          <MenuExplorerSection
+            layers={layers}
+            allRows={rankedRows}
+            visibleRows={visibleRows}
+            activeCat={activeCat}
+            query={query}
+            onChangeCat={setActiveCat}
+            onChangeQuery={setQuery}
+            focusedId={focusedId}
+            onFocusRow={setFocusedId}
+            onAddOrder={addOrder}
+          />
+
+          {/* 03 / IN THE FIELD */}
+          <FieldCraftSection />
+
+          {/* 04 / VISIT & ORDER */}
+          <VisitOrderSection
+            order={order}
+            onFormFocusChange={setFormFocused}
+            onQuickAddSignature={() => addOrder('Nusco Citrus', 'Ice', 23)}
+          />
+
+          {/* FOOTER */}
+          <footer className="footer" id="footer">
+            <div className="container footer-grid">
+              <div className="footer-brand">
+                <a className="brand" href="#top" aria-label="nusco top">
+                  <Image
+                    src="/nusco-mark-transparent.png"
+                    alt=""
+                    width={381}
+                    height={218}
+                    style={{ height: '14px', width: 'auto' }}
+                  />
+                  <span className="brand-name">{NUSCO_COPY.brand.name}</span>
+                </a>
+                <p>{NUSCO_COPY.footer.note}</p>
               </div>
-            ))}
-          </div>
+
+              <div className="footer-cols">
+                {NUSCO_COPY.footer.columns.map((col) => (
+                  <div key={col.title}>
+                    <h3 className="mono-label">{col.title}</h3>
+                    <ul>
+                      {col.links.map((link) => (
+                        <li key={link.label}>
+                          {'external' in link && link.external ? (
+                            <a href={link.href} target="_blank" rel="noreferrer">
+                              {link.label}
+                            </a>
+                          ) : (
+                            <a href={link.href}>{link.label}</a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="container legal mono">
+              <span>{NUSCO_COPY.footer.legal}</span>
+              <span>{NUSCO_COPY.footer.coordLabel}</span>
+            </div>
+          </footer>
         </div>
-
-        {/* 01 · SCROLL-SCRUBBED MANIFESTO */}
-        <section id="manifesto" className="relative mx-auto max-w-5xl px-6 py-28 sm:px-8 md:py-36">
-          <RevealObject
-            y={14}
-            className="mb-8 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-accent"
-          >
-            <span>01 · From The Heart of Nusantara</span>
-          </RevealObject>
-          <ScrollHighlightManifesto text="Built for long site days, sharp mornings, and unhurried afternoon resets. Honest Indonesian coffee, chilled signatures, and warm comfort bowls—poured fresh at Project DPR 2." />
-        </section>
-
-        {/* 02 · NEW SIGNATURES SPOTLIGHT */}
-        <section id="signatures" className="relative mx-auto max-w-6xl px-6 py-24 sm:px-8">
-          <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <RevealObject
-                y={14}
-                className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-accent"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>02 · New Signatures</span>
-              </RevealObject>
-              <SplitText
-                as="h2"
-                text="Three Fresh Pours to Try First."
-                className="text-3xl font-semibold tracking-[-0.03em] text-primary sm:text-5xl"
-              />
-            </div>
-            <RevealParagraph
-              delay={0.12}
-              sentences={['Our latest house creations—balanced for IKN’s climate and pace.']}
-              className="max-w-sm text-sm leading-relaxed text-secondary"
-            />
-          </div>
-
-          <div className="relative">
-            {/* Soft warm ambient glow behind frosted signature cards */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-6 top-1/2 -z-10 h-64 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(196,122,27,0.14)_0%,transparent_70%)] blur-3xl dark:bg-[radial-gradient(ellipse_at_center,rgba(229,154,56,0.14)_0%,transparent_70%)]"
-            />
-            <div className="grid gap-6 md:grid-cols-3">
-              {SIGNATURES.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <RevealObject key={item.name} delay={idx * 0.1} y={30}>
-                    <a
-                      href="#menu"
-                      onClick={() => {
-                        window.dispatchEvent(
-                          new CustomEvent('nusco:select-menu', { detail: item.name })
-                        );
-                      }}
-                      className="block h-full rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      <SpotlightCard className="group flex h-full flex-col justify-between rounded-[24px] border border-black/10 bg-surface/65 p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_28px_rgba(22,20,18,0.05)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/45 hover:bg-surface/80 dark:border-white/12 dark:bg-[#111114]/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_36px_rgba(0,0,0,0.4)] dark:hover:bg-[#141419]/70">
-                        <div className="relative z-10">
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-xs text-secondary/75">{item.index}</span>
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-surface-elevated/80 text-accent backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:border-accent/40 dark:border-white/10 dark:bg-[#18181D]/75">
-                              <Icon className="h-4 w-4" />
-                            </span>
-                          </div>
-
-                          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-                            {item.badge}
-                          </p>
-                          <h3 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-primary">
-                            {item.name}
-                          </h3>
-                          <p className="mt-3 text-sm leading-relaxed text-secondary">{item.desc}</p>
-                        </div>
-
-                        <div className="relative z-10 mt-8">
-                          <div className="mb-4 h-px w-full bg-gradient-to-r from-accent/40 via-black/10 to-transparent dark:via-white/10" />
-                          <div className="flex min-h-[54px] flex-wrap content-start gap-2">
-                            {item.notes.map((note) => (
-                              <span
-                                key={note}
-                                className="rounded-full border border-black/[0.08] bg-surface-elevated/70 px-2.5 py-1 font-mono text-[10px] tracking-wide text-secondary backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#18181D]/65"
-                              >
-                                {note}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="mt-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-secondary transition-colors group-hover:text-accent">
-                            <span>Order in Menu</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </div>
-                        </div>
-                      </SpotlightCard>
-                    </a>
-                  </RevealObject>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 03 · INTERACTIVE MENU */}
-        <MenuSection />
-
-        {/* 04 · VISIT & LIVE HOURS */}
-        <VisitSection />
       </main>
 
-      {/* FOOTER */}
-      <footer className="border-t border-black/[0.08] px-6 pt-12 pb-28 sm:px-8 sm:pb-24 dark:border-white/[0.08]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <Image
-              src="/nusco-mark-transparent.png"
-              alt="nusco mark"
-              width={381}
-              height={218}
-              className="nusco-logo-img h-3.5 w-auto object-contain opacity-90"
-            />
-            <span className="h-3 w-px bg-black/20 dark:bg-white/20" />
-            <Image
-              src="/nusco-wordmark-transparent.png"
-              alt="nusco"
-              width={735}
-              height={133}
-              className="nusco-logo-img h-2.5 w-auto object-contain opacity-90"
-            />
-            <span className="hidden h-4 w-px bg-black/15 sm:inline-block dark:bg-white/15" />
-            <span className="hidden font-mono text-xs text-secondary sm:inline">
-              From The Heart of Nusantara
-            </span>
+      {/* Floating Order Slip Dock (auto-hides when already inside Section 04 Order Form) */}
+      {totalItems > 0 && !orderSectionInView && (
+        <div className="order-dock" role="region" aria-label="Active order slip">
+          {dockExpanded && (
+            <div className="order-dock-body" data-lenis-prevent>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="mono-label" style={{ color: 'var(--accent)' }}>
+                  ORDER SLIP
+                </span>
+                <button
+                  type="button"
+                  className="mono"
+                  style={{ fontSize: '0.7rem', color: 'var(--grey)' }}
+                  onClick={() => {
+                    setOrder([]);
+                    setDockExpanded(false);
+                  }}
+                >
+                  Clear all
+                </button>
+              </div>
+              {order.map((entry) => (
+                <div
+                  key={entry.key}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    fontSize: '0.84rem',
+                  }}
+                >
+                  <span>
+                    {entry.name}
+                    {entry.variant !== 'Regular' ? (
+                      <span className="mono" style={{ color: 'var(--grey)', marginLeft: '6px', fontSize: '0.72rem' }}>
+                        {entry.variant}
+                      </span>
+                    ) : null}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span className="mono" style={{ color: 'var(--grey)', fontSize: '0.76rem' }}>
+                      {entry.price * entry.qty}K
+                    </span>
+                    <div className="qty-ctrl mono" style={{ fontSize: '0.74rem' }}>
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${entry.name}`}
+                        onClick={() => updateQty(entry.key, -1)}
+                      >
+                        −
+                      </button>
+                      <span style={{ minWidth: '18px', textAlign: 'center' }}>{entry.qty}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${entry.name}`}
+                        onClick={() => updateQty(entry.key, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="order-dock-bar">
+            <button
+              type="button"
+              onClick={() => setDockExpanded((v) => !v)}
+              style={{ textAlign: 'left', display: 'grid', gap: '1px' }}
+            >
+              <span className="mono" style={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                {totalItems} {totalItems === 1 ? 'item' : 'items'} · {totalPrice}K
+              </span>
+              <span className="mono-label">
+                {dockExpanded ? 'Tap to minimize' : 'Tap to review slip'}
+              </span>
+            </button>
+
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button type="button" className="pill ghost sm" onClick={handleDockCopy}>
+                <span>{dockCopied ? 'Copied ✓' : 'Copy'}</span>
+              </button>
+              <a href="#order" className="pill solid sm" onClick={() => setDockExpanded(false)}>
+                <span>Pickup ↗</span>
+              </a>
+            </div>
           </div>
-          <p className="text-center font-mono text-xs text-secondary/85 sm:text-right">
-            Project DPR 2, Kawasan Legislatif IKN · 09:00 – 19:00 WITA
-          </p>
         </div>
-      </footer>
-    </div>
+      )}
+    </>
   );
 }

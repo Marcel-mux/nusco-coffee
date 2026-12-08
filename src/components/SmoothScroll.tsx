@@ -31,7 +31,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       const target = document.querySelector(href);
       if (target) {
         e.preventDefault();
-        lenis.scrollTo(target as HTMLElement, { offset: -20, duration: 1.15 });
+        const offset = href === '#top' ? 0 : -88;
+        lenis.scrollTo(target as HTMLElement, { offset, duration: 1.15 });
       }
     };
 
